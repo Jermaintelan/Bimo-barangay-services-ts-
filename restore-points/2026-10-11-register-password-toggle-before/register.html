@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Barangay Services</title>
+    <link rel="stylesheet" href="css/register.css?v=20261006-1">
+    <link rel="stylesheet" href="css/language-switcher.css">
+    <link rel="icon" type="image" href="images\logo.jpg">
+</head>
+<body>
+    <div class="register-container">
+        <!-- Left Side -->
+        <div class="register-left">
+            <div class="register-header">
+                <div class="logo">
+                    <img src="images/logo.jpg" alt="Logo">
+                    <span>Barangay Services Registration</span>
+                </div>
+            </div>
+            <div class="register-content">
+                <h1>Access Barangay services online, anytime.</h1>
+                <p class="location">Barangay San Rafael I<br>San Jose del Monte, Bulacan</p>
+                
+                <div class="services-grid">
+                    <div class="service-box">
+                        <h3>Certificates</h3>
+                        <p>Request documents online</p>
+                    </div>
+                    <div class="service-box">
+                        <h3>Complaints</h3>
+                        <p>File a complaint</p>
+                    </div>
+                    <div class="service-box">
+                        <h3>Announcements</h3>
+                        <p>Stay informed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="register-footer">
+                <p>&copy; 2026 Barangay San Rafael I, Republic of the Philippines.</p>
+            </div>
+        </div>
+
+        <!-- Right Side -->
+        <div class="register-right">
+            <div class="register-box">
+                <h2>Create Resident Account</h2>
+                <p class="register-subtitle">Register to request certificates, file complaints, and view announcements online.</p>
+
+                <!-- Progress Steps -->
+                <div class="progress-steps">
+                    <div class="step active" data-step="1">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Personal</div>
+                    </div>
+                    <div class="step" data-step="2">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Address</div>
+                    </div>
+                    <div class="step" data-step="3">
+                        <div class="step-number">3</div>
+                        <div class="step-label">IDs</div>
+                    </div>
+                    <div class="step" data-step="4">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Account</div>
+                    </div>
+                </div>
+
+                <form id="registerForm" class="register-form">
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-step active" data-step="1">
+                        <div class="form-section">
+                            <h3>Personal Information</h3>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="firstName">First Name *</label>
+                                    <input type="text" id="firstName" name="firstName" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="lastName">Last Name *</label>
+                                    <input type="text" id="lastName" name="lastName" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="middleName">Middle Name</label>
+                                    <input type="text" id="middleName" name="middleName">
+                                </div>
+                                <div class="form-group">
+                                    <label for="suffix">Suffix</label>
+                                    <input type="text" id="suffix" name="suffix" placeholder="Jr., Sr., III">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="birthdate">Birthdate *</label>
+                                    <input type="date" id="birthdate" name="birthdate" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="birthplace">Birthplace</label>
+                                    <input type="text" id="birthplace" name="birthplace" placeholder="City / Province">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="gender">Gender *</label>
+                                    <select id="gender" name="gender" required>
+                                        <option value="">Select...</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="civilStatus">Civil Status *</label>
+                                    <select id="civilStatus" name="civilStatus" required>
+                                        <option value="">Select...</option>
+                                        <option value="single">Single</option>
+                                        <option value="married">Married</option>
+                                        <option value="widowed">Widowed</option>
+                                        <option value="divorced">Divorced</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="nationality">Nationality</label>
+                                    <input type="text" id="nationality" name="nationality" value="Filipino">
+                                </div>
+                                <div class="form-group">
+                                    <label for="religion">Religion</label>
+                                    <input type="text" id="religion" name="religion">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Address Information -->
+                    <div class="form-step" data-step="2">
+                        <div class="form-section">
+                            <h3>Address Information</h3>
+                            
+                            <div class="form-group">
+                                <label for="street">Street Address *</label>
+                                <input type="text" id="street" name="street" placeholder="House number and street name" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="barangay">Barangay *</label>
+                                    <input type="text" id="barangay" name="barangay" value="Barangay San Rafael I" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="city">City/Municipality *</label>
+                                    <input type="text" id="city" name="city" value="San Jose del Monte, Philippines," required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="province">Province *</label>
+                                    <input type="text" id="province" name="province" value="Bulacan" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="zipCode">ZIP Code</label>
+                                    <input type="text" id="zipCode" name="zipCode" value="3024" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="homePhone">Home Phone</label>
+                                <input type="tel" id="homePhone" name="homePhone">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: IDs -->
+                    <div class="form-step" data-step="3">
+                        <div class="form-section">
+                            <h3>Valid ID Information</h3>
+
+                            <div class="form-group">
+                                <label for="idType">Valid ID Type *</label>
+                                <select id="idType" name="idType" required>
+                                    <option value="">Select...</option>
+                                    <option value="national">National ID</option>
+                                    <option value="passport">Passport</option>
+                                    <option value="drivers">Driver's License</option>
+                                    <option value="voters">Voter's ID</option>
+                                    <option value="tin">TIN Card</option>
+                                    <option value="sss">SSS ID</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="idNumber">ID Number *</label>
+                                <input type="text" id="idNumber" name="idNumber" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="employmentStatus">Employment Status *</label>
+                                <select id="employmentStatus" name="employmentStatus" required>
+                                    <option value="">Select...</option>
+                                    <option value="unemployed">Unemployed</option>
+                                    <option value="student">Student</option>
+                                    <option value="employed">Employed</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group" id="occupationGroup" style="display: none;">
+                                <label for="occupation">Occupation *</label>
+                                <input type="text" id="occupation" name="occupation" disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="idFrontImage">Valid ID Front Image *</label>
+                                <div class="id-input-options">
+                                    <input type="file" id="idFrontImage" name="idFrontImage" accept="image/*" required>
+                                    <button type="button" class="btn btn-secondary id-capture-btn" id="captureFrontIdBtn">Take picture</button>
+                                    <input type="file" id="mobileFrontIdInput" accept="image/*" capture="environment" hidden>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="idBackImage">Valid ID Back Image *</label>
+                                <div class="id-input-options">
+                                    <input type="file" id="idBackImage" name="idBackImage" accept="image/*" required>
+                                    <button type="button" class="btn btn-secondary id-capture-btn" id="captureBackIdBtn">Take picture</button>
+                                    <input type="file" id="mobileBackIdInput" accept="image/*" capture="environment" hidden>
+                                </div>
+                            </div>
+
+                            <div class="identity-check" id="identityCheck">
+                                <h4>Live Face Verification</h4>
+                                <p>Allow camera access so your live face can be compared with the photo on the front of your valid ID. No live camera image is uploaded or stored.</p>
+                                <p class="face-verification-tips">For best results, use a clear front ID photo, face the camera in good lighting, keep your face centered in the circle, and follow each movement prompt. You can stop the camera at any time.</p>
+                                <div class="id-camera-panel" id="idCameraPanel" hidden>
+                                    <video id="idCaptureVideo" autoplay muted playsinline aria-label="Camera preview for valid ID"></video>
+                                    <div class="camera-orientation-controls id-capture-orientation" aria-label="ID camera orientation">
+                                        <span>ID camera view:</span>
+                                        <button type="button" class="active" data-id-capture-orientation="normal">Normal</button>
+                                        <button type="button" data-id-capture-orientation="mirrored">Mirror</button>
+                                    </div>
+                                    <div class="identity-check-options">
+                                        <button type="button" class="btn btn-primary" id="captureIdPhotoBtn">Capture ID photo</button>
+                                        <button type="button" class="btn btn-secondary" id="cancelIdCameraBtn">Cancel</button>
+                                    </div>
+                                </div>
+                                <div class="identity-camera" id="liveFaceCameraGroup">
+                                    <video id="liveFaceVideo" autoplay muted playsinline aria-label="Live face camera preview"></video>
+                                    <div class="identity-face-guide" aria-hidden="true"></div>
+                                </div>
+                                <div class="identity-check-options">
+                                    <button type="button" class="btn btn-secondary" id="startLiveFaceBtn">Start live camera</button>
+                                    <button type="button" class="btn btn-primary" id="compareFaceBtn" disabled>Compare live face</button>
+                                    <button type="button" class="btn btn-secondary" id="stopLiveFaceBtn" aria-label="Turn off the live face camera">Stop camera</button>
+                                </div>
+                                <div class="camera-orientation-controls" aria-label="Camera orientation">
+                                    <span>Camera view:</span>
+                                    <button type="button" class="active" data-register-orientation="normal">Normal</button>
+                                    <button type="button" data-register-orientation="mirrored">Mirror</button>
+                                </div>
+                                <div class="face-check-status" id="faceCheckStatus" role="status" aria-live="polite">Upload or take a picture of the front and back of your ID, then start the live camera.</div>
+                                <input type="hidden" id="faceMatchPassed" name="face_match_passed" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Account Information -->
+                    <div class="form-step" data-step="4">
+                        <div class="form-section">
+                            <h3>Account Information</h3>
+
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+
+                            <!-- Email Verification Section -->
+                            <div class="email-verification-section" id="emailVerificationSection" style="display: none;">
+                                <div class="form-group">
+                                    <button type="button" class="btn btn-secondary" id="requestCodeBtn">Request Verification Code</button>
+                                </div>
+
+                                <div class="verification-status" id="verificationStatus"></div>
+
+                                <div class="form-group" id="verificationCodeGroup" style="display: none;">
+                                    <label for="verificationCode">Verification Code *</label>
+                                    <input type="text" id="verificationCode" name="verificationCode" placeholder="Enter 6-digit code" maxlength="6">
+                                    <button type="button" class="btn btn-secondary" id="verifyCodeBtn">Verify Code</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="mobilePhone">Mobile Phone *</label>
+                                <input type="tel" id="mobilePhone" name="mobilePhone" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="password">Password *</label>
+                                <div class="password-group">
+                                    <input type="password" id="password" name="password" required>
+                                    <button type="button" class="toggle-password" data-target="password">👁️</button>
+                                </div>
+                                <small>Minimum 8 characters with uppercase, lowercase, and number</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirmPassword">Confirm Password *</label>
+                                <div class="password-group">
+                                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                                    <button type="button" class="toggle-password" data-target="confirmPassword">👁️</button>
+                                </div>
+                            </div>
+
+                            <div class="form-group checkbox">
+                                <input type="checkbox" id="agreeTerms" name="agreeTerms" required>
+                                <label for="agreeTerms">I agree to the Terms and Conditions *</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Buttons -->
+                    <div class="form-buttons">
+                        <button type="button" class="btn btn-secondary" id="prevBtn" style="display: none;">← Previous</button>
+                        <button type="button" class="btn btn-primary" id="nextBtn">Next →</button>
+                        <button type="submit" class="btn btn-primary" id="submitBtn" style="display: none;">Create Account</button>
+                    </div>
+                </form>
+
+                <p class="login-link">Already have an account? <a href="landing.html">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script src="js/language.js"></script>
+    <script src="js/register.js?v=20260920-3"></script>
+</body>
+</html>

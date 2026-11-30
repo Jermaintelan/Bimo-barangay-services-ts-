@@ -1,0 +1,57 @@
+---
+config:
+  layout: elk
+  aspectRatio: 0.62
+  flowchart:
+    htmlLabels: true
+    nodeSpacing: 12
+    rankSpacing: 18
+    curve: linear
+  themeVariables:
+    fontFamily: Arial, sans-serif
+    fontSize: 12px
+    lineColor: "#000000"
+---
+flowchart TB
+    Start(["Start"]) --> Portal["Open portal"]
+    Portal --> Access{"Choose access"}
+
+    Access -->|Resident| ResidentLogin["Resident login / registration"]
+    Access -->|Staff| StaffLogin["Staff / Admin login"]
+
+    ResidentLogin --> ResidentServices["Resident services"]
+    ResidentServices --> Request["Request document"]
+    Request --> RequestData[("Document requests")]
+    Request --> Files[("Uploaded files")]
+    RequestData --> Track["Track request"]
+    Track --> ResidentEnd(["Resident logout"])
+
+    ResidentServices --> Announcements["View announcements"]
+    Announcements --> AnnouncementData[("Announcements")]
+
+    StaffLogin --> StaffServices["Staff services"]
+    StaffServices --> Process["Process requests"]
+    Process --> RequestData
+    Process --> Status["Update request status"]
+    Status --> Email["Send notification"]
+
+    StaffServices --> QR["Validate pickup QR"]
+    QR --> RequestData
+
+    StaffServices --> Manage["Manage announcements and document types"]
+    Manage --> AnnouncementData
+    Manage --> Types[("Document types")]
+
+    StaffServices --> StaffEnd(["Staff logout"])
+    Email --> End(["End"])
+    ResidentEnd --> End
+    StaffEnd --> End
+
+    classDef default fill:#ffffff,stroke:#000000,color:#000000,font-size:12px
+    classDef decision fill:#ffffff,stroke:#000000,color:#000000,font-size:12px
+    classDef terminal fill:#ffffff,stroke:#000000,color:#000000,font-size:12px,font-weight:bold
+    classDef database fill:#ffffff,stroke:#000000,color:#000000,font-size:12px
+
+    class Access decision
+    class Start,ResidentEnd,StaffEnd,End terminal
+    class RequestData,Files,AnnouncementData,Types database

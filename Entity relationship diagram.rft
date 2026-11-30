@@ -1,0 +1,148 @@
+---
+config:
+  layout: elk
+  aspectRatio: 1.25
+  themeVariables:
+    fontSize: 14px
+    fontFamily: Arial, sans-serif
+    lineColor: "#000000"
+    primaryColor: "#ffffff"
+    primaryTextColor: "#000000"
+    primaryBorderColor: "#000000"
+    secondaryColor: "#ffffff"
+    secondaryTextColor: "#000000"
+    secondaryBorderColor: "#000000"
+    tertiaryColor: "#ffffff"
+    tertiaryTextColor: "#000000"
+    tertiaryBorderColor: "#000000"
+    clusterBkg: "#ffffff"
+    clusterBorder: "#000000"
+    mainBkg: "#ffffff"
+    nodeBorder: "#000000"
+    textColor: "#000000"
+---
+erDiagram
+    direction TB
+
+    USERS {
+        int id PK
+        varchar email UK
+        varchar first_name
+        varchar last_name
+        varchar status
+    }
+
+    DOCUMENT_REQUESTS {
+        int id PK
+        int user_id FK
+        varchar reference_no UK
+        varchar doc_type
+        enum status
+        varchar qr_token UK
+    }
+
+    DOCUMENT_TYPES {
+        int id PK
+        varchar code UK
+        varchar name
+        decimal fee_amount
+        enum status
+    }
+
+    UPLOADED_FILES {
+        int id PK
+        int user_id FK
+        varchar file_type
+        varchar stored_path
+    }
+
+    ADMIN_USERS {
+        int id PK
+        varchar email UK
+        enum role
+        enum status
+    }
+
+    STAFF_USERS {
+        int id PK
+        varchar username UK
+        varchar email UK
+        enum role
+    }
+
+    ANNOUNCEMENTS {
+        int id PK
+        int created_by
+        varchar title
+        varchar category
+    }
+
+    BLOTTERS_COMPLAINTS {
+        int id PK
+        int user_id FK
+        varchar case_no UK
+        enum status
+    }
+
+    IDENTITY_VERIFICATION_SESSIONS {
+        int id PK
+        int user_id FK
+        varchar verification_session_id UK
+        varchar overall_status
+    }
+
+    IDENTITY_VERIFICATIONS {
+        int id PK
+        int user_id FK
+        varchar verification_session_id UK
+        varchar face_match_status
+        varchar overall_status
+    }
+
+    IDENTITY_VERIFICATION_EVENTS {
+        int id PK
+        int user_id FK
+        varchar verification_session_id FK
+        varchar action
+        varchar result
+    }
+
+    EMAIL_VERIFICATIONS {
+        int id PK
+        varchar email
+        varchar verification_code
+        boolean is_verified
+    }
+
+    PASSWORD_RESETS {
+        int id PK
+        varchar email
+        varchar reset_code
+        boolean is_used
+    }
+
+    ADMIN_VERIFICATIONS {
+        int id PK
+        varchar email
+        varchar verification_code
+        enum type
+    }
+
+    USERS ||--o{ DOCUMENT_REQUESTS : submits
+    USERS ||--o{ UPLOADED_FILES : uploads
+    USERS ||--o{ BLOTTERS_COMPLAINTS : reports
+    USERS ||--o{ IDENTITY_VERIFICATION_SESSIONS : starts
+    USERS ||--o{ IDENTITY_VERIFICATIONS : has
+    USERS ||--o{ IDENTITY_VERIFICATION_EVENTS : generates
+    IDENTITY_VERIFICATION_SESSIONS ||--o{ IDENTITY_VERIFICATION_EVENTS : records
+    IDENTITY_VERIFICATION_SESSIONS ||--o| IDENTITY_VERIFICATIONS : produces
+    DOCUMENT_TYPES ||--o{ DOCUMENT_REQUESTS : categorizes
+    ADMIN_USERS ||--o{ ANNOUNCEMENTS : creates
+    STAFF_USERS ||--o{ ANNOUNCEMENTS : manages
+    ADMIN_USERS ||--o{ DOCUMENT_REQUESTS : processes
+    STAFF_USERS ||--o{ DOCUMENT_REQUESTS : processes
+    ADMIN_USERS ||--o{ DOCUMENT_TYPES : manages
+    STAFF_USERS ||--o{ DOCUMENT_TYPES : manages
+    ADMIN_USERS ||--o{ ADMIN_VERIFICATIONS : verifies
+
+    classDef default fill:#ffffff,stroke:#000000,color:#000000,font-size:14px

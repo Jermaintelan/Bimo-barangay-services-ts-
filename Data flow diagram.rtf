@@ -1,0 +1,122 @@
+---
+config:
+  layout: elk
+  aspectRatio: 0.75
+  themeVariables:
+    fontSize: 16px
+    fontFamily: Arial, sans-serif
+    lineColor: "#000000"
+    primaryColor: "#ffffff"
+    primaryTextColor: "#000000"
+    primaryBorderColor: "#000000"
+    secondaryColor: "#ffffff"
+    secondaryTextColor: "#000000"
+    secondaryBorderColor: "#000000"
+    tertiaryColor: "#ffffff"
+    tertiaryTextColor: "#000000"
+    tertiaryBorderColor: "#000000"
+    clusterBkg: "#ffffff"
+    clusterBorder: "#000000"
+    mainBkg: "#ffffff"
+    nodeBorder: "#000000"
+    textColor: "#000000"
+---
+flowchart TB
+    Resident["Resident"]
+    Staff["Staff / Admin"]
+
+    subgraph ResidentServices["Resident Services"]
+        direction TB
+        Registration["Register account"]
+        Login["Resident login"]
+        Request["Request document"]
+        Identity["Upload ID + live face verification"]
+        Tracking["Track request"]
+        Complaints["File complaint / blotter"]
+        ViewAnnouncements["View announcements"]
+        Recovery["Reset password"]
+    end
+
+    subgraph StaffServices["Staff / Admin Services"]
+        direction TB
+        StaffLogin["Staff / admin login"]
+        Processing["Process document requests"]
+        Pickup["Validate pickup QR code"]
+        ManageAnnouncements["Manage announcements"]
+        ManageTypes["Manage document types"]
+        ManageResidents["Manage resident accounts"]
+    end
+
+    subgraph Data["Barangay Services Database"]
+        direction TB
+        Users[("users")]
+        Requests[("document_requests")]
+        Files[("uploaded_files")]
+        Types[("document_types")]
+        AnnouncementData[("announcements")]
+        ComplaintsData[("blotters_complaints")]
+        AdminUsers[("admin_users")]
+        StaffUsers[("staff_users")]
+        EmailVerification[("email_verifications")]
+        PasswordResets[("password_resets")]
+        AdminVerification[("admin_verifications")]
+        VerificationSessions[("identity_verification_sessions")]
+        Verifications[("identity_verifications")]
+        VerificationEvents[("identity_verification_events")]
+    end
+
+    style ResidentServices fill:#ffffff,stroke:#000000,color:#000000
+    style StaffServices fill:#ffffff,stroke:#000000,color:#000000
+    style Data fill:#ffffff,stroke:#000000,color:#000000
+
+    Resident --> Registration
+    Resident --> Login
+    Resident --> Request
+    Resident --> Tracking
+    Resident --> Complaints
+    Resident --> ViewAnnouncements
+    Resident --> Recovery
+
+    Registration --> Users
+    Registration --> EmailVerification
+    Registration --> Files
+    Registration --> VerificationSessions
+    Registration --> Verifications
+    Registration --> VerificationEvents
+    Login --> Users
+    Login --> EmailVerification
+    Request --> Types
+    Request --> Requests
+    Request --> Files
+    Request --> Identity
+    Identity --> VerificationSessions
+    Identity --> Verifications
+    Identity --> VerificationEvents
+    Tracking --> Requests
+    Complaints --> ComplaintsData
+    ViewAnnouncements --> AnnouncementData
+    Recovery --> Users
+    Recovery --> PasswordResets
+
+    Staff --> StaffLogin
+    Staff --> Processing
+    Staff --> Pickup
+    Staff --> ManageAnnouncements
+    Staff --> ManageTypes
+    Staff --> ManageResidents
+
+    StaffLogin --> StaffUsers
+    StaffLogin --> AdminUsers
+    StaffLogin --> AdminVerification
+    Processing --> Requests
+    Processing --> Users
+    Processing --> Files
+    Pickup --> Requests
+    ManageAnnouncements --> AnnouncementData
+    ManageTypes --> Types
+    ManageResidents --> Users
+
+    classDef default fill:#ffffff,stroke:#000000,color:#000000,font-size:16px
+    classDef actor fill:#ffffff,stroke:#000000,color:#000000,font-size:16px,font-weight:bold
+
+    class Resident,Staff actor

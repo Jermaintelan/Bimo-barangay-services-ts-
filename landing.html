@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barangay Services - Request Documents & Track Transactions</title>
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/language-switcher.css">
+    <link rel="icon" type="image" href="images\logo.jpg">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <img src="images\logo.jpg" alt="Barangay Logo" class="logo-img">
+                <span>Barangay Services</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#services" class="nav-link">Services</a></li>
+                <li><a href="#how-it-works" class="nav-link">How It Works</a></li>
+                <li><a href="php/service.php?service=announcements" class="nav-link">Announcements</a></li>
+                <li><a href="#about" class="nav-link">About</a></li>
+                <li><a href="#contact" class="nav-link">Contact</a></li>
+                <li id="nav-auth">
+                    <a href="#login" class="nav-link login-btn" data-modal="loginModal">Login</a>
+                    <a href="register.html" class="nav-link register-btn">Register</a>
+                </li>
+                <li id="nav-user" style="display: none;">
+                    <button type="button" class="user-profile-btn" id="navProfileBtn" title="Click to view and edit your profile">
+                        <div class="user-avatar-wrapper">
+                            <img src="" alt="Profile Picture" id="navUserAvatar" class="nav-user-avatar" style="display: none;">
+                            <span class="nav-avatar-fallback" id="navAvatarFallback"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0" fill="currentColor"/></svg></span>
+                        </div>
+                        <span class="user-name" id="userNameDisplay">User</span>
+                    </button>
+                    <a href="php/logout.php" class="nav-link logout-btn">Logout</a>
+                </li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <img src="images\hall.webp" alt="Barangay Hall" class="hero-bg">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Barangay Services, Now Made Easier</h1>
+            <p>Request documents, track your transactions, and stay connected with your barangay — anytime, anywhere.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary service-btn" data-service="request">Request a Service</button>
+                <button class="btn btn-secondary service-btn" data-service="track">Track My Request</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <h2>Our Services</h2>
+            <div class="services-grid">
+                <!-- Service 1: Request a Document -->
+                <div class="service-card" data-service-id="request">
+                    <div class="service-icon">
+                        <img src="images\doc.png" alt="Request Document">
+                    </div>
+                    <h3>Request a Document</h3>
+                    <p>Request barangay certificates, clearances, and other official documents online.</p>
+                    <button class="btn btn-outline service-btn" data-service="request">Request Now →</button>
+                </div>
+
+                <!-- Service 2: Track Request -->
+                <div class="service-card" data-service-id="track">
+                    <div class="service-icon">
+                        <img src="images\track.png" alt="Track Request">
+                    </div>
+                    <h3>Track Your Request</h3>
+                    <p>Monitor the status of your document requests in real-time.</p>
+                    <button class="btn btn-outline service-btn" data-service="track">Track Now →</button>
+                </div>
+
+               <!-- Service 3: Contact Us -->
+                <div class="service-card" data-service-id="contact">
+                    <div class="service-icon">
+                        <img src="images\contact.png"alt="Contact Us">
+                    </div>
+
+                    <h3>Contact Us</h3>
+
+                    <p>Have a concern? We want to hear about it. Contact us to make things right.</p>
+
+                    <a href="php/services/contact.html" class="btn btn-outline service-btn">Contact Now →</a>
+
+                </div>
+
+                <!-- Service 4: Announcements -->
+                <div class="service-card" data-service-id="announcements">
+                    <div class="service-icon">
+                        <img src="images\announce.png" alt="Announcements">
+                    </div>
+                    <h3>Barangay Announcements</h3>
+                    <p>Stay updated with the latest news and announcements from your barangay.</p>
+                    <button class="btn btn-outline service-btn" data-service="announcements">View Updates →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works" id="how-it-works">
+        <div class="container">
+            <h2>How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Create an Account</h3>
+                    <p>Sign up with your email and basic information to get started.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Select a Service</h3>
+                    <p>Choose the service you need from our available options.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Submit Your Request</h3>
+                    <p>Fill out the form with required information and submit.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Track & Receive</h3>
+                    <p>Monitor your request and collect your documents when ready.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Announcements Section -->
+    <section class="announcements" id="announcements">
+        <div class="container">
+            <h2>Latest Announcements</h2>
+            <div class="announcements-list" id="announcementsList" aria-live="polite">
+                <div class="announcement-item">
+                    <div class="announcement-date">Loading latest updates...</div>
+                    <h3>Checking for recent announcements</h3>
+                    <p>Please wait while the newest barangay notices are loaded.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <h2>About Our Barangay</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Welcome to our Barangay Services portal. We are committed to providing efficient and accessible services to all residents.</p>
+                    <p>Our mission is to streamline administrative processes and make it easier for you to access barangay services online.</p>
+                </div>
+                <div class="about-info">
+                    <h3>Quick Facts</h3>
+                    <ul>
+                        <li><img class="inline-icon" src="images/map-marker-home.png" alt="" aria-hidden="true"> Location: San Rafael I, San Jose del Monte, Bulacan</li>
+                        <li><img class="inline-icon" src="images/headset.png" alt="" aria-hidden="true"> Contact: 0976 222 5439</li>
+                        <li><img class="inline-icon" src="images/envelope.png" alt="" aria-hidden="true"> Email: barangaysr.1@gmail.com</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <h2>Contact Us</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <h3><img class="inline-icon" src="images/map-marker-home.png" alt="" aria-hidden="true"> Address</h3>
+                    <p>Barangay Hall, San Rafael I, San Jose del Monte, Bulacan</p>
+                </div>
+                <div class="contact-item">
+                    <h3><img class="inline-icon" src="images/headset.png" alt="" aria-hidden="true"> Phone</h3>
+                    <p>0976 222 5439</p>
+                </div>
+                <div class="contact-item">
+                    <h3><img class="inline-icon" src="images/envelope.png" alt="" aria-hidden="true"> Email</h3>
+                    <p>barangaysr.1@gmail.com</p>
+                </div>
+                <div class="contact-item">
+                    <h3><img class="inline-icon" src="images/clock-three.png" alt="" aria-hidden="true"> Office Hours</h3>
+                    <p>Monday - Friday: 8:00 AM - 5:00 PM</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Barangay Services. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Login to Your Account</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-group">
+                        <input type="password" id="loginPassword" name="password" required>
+                        <button type="button" class="toggle-password" data-target="loginPassword" aria-label="Show password"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                    <div style="text-align: right; margin-top: 6px;">
+                        <a href="#" id="forgotPasswordLink" style="font-size: 0.82rem; color: #555555; text-decoration: none; font-weight: 600;">Forgot Password?</a>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Login</button>
+            </form>
+            <p class="form-footer">Don't have an account? <a href="#" data-modal="registerModal" class="switch-modal">Register here</a></p>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeForgotModal">&times;</span>
+            <h2><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 9-9M16 7l3 3M19 4l2 2"/></svg> Reset Your Password</h2>
+            <p style="color: #666; font-size: 0.88rem; margin-bottom: 20px;">Enter your registered email address to receive a 6-digit password reset verification code.</p>
+
+            <div id="forgotAlert" style="display: none; padding: 12px; border-radius: 6px; margin-bottom: 15px; font-size: 0.88rem; line-height: 1.4;"></div>
+
+            <!-- Step 1: Request Code -->
+            <div id="forgotStep1">
+                <form id="forgotStep1Form">
+                    <input type="hidden" name="action" value="request_reset_code">
+                    <div class="form-group">
+                        <label for="forgotEmail">Registered Email Address *</label>
+                        <input type="email" id="forgotEmail" name="email" required placeholder="e.g. resident@gmail.com">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full" id="btnSendResetCode">Send Reset Verification Code <img class="inline-icon" src="images/envelope.png" alt="" aria-hidden="true"></button>
+                </form>
+            </div>
+
+            <!-- Step 2: Verify Code & Change Password -->
+            <div id="forgotStep2" style="display: none;">
+                <form id="forgotStep2Form">
+                    <input type="hidden" name="action" value="reset_password_with_code">
+                    <input type="hidden" id="forgotStep2Email" name="email" value="">
+
+                    <div class="form-group">
+                        <label for="resetOtpCode">6-Digit Verification Code *</label>
+                        <input type="text" id="resetOtpCode" name="code" required maxlength="6" placeholder="000000" style="letter-spacing: 6px; font-size: 1.3rem; text-align: center; font-family: monospace; font-weight: bold; color: #555555;">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newResidentPassword">New Password *</label>
+                        <div class="password-group">
+                            <input type="password" id="newResidentPassword" name="new_password" required minlength="8" placeholder="Minimum 8 characters">
+                            <button type="button" class="toggle-password" data-target="newResidentPassword" aria-label="Show password"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmResidentPassword">Confirm New Password *</label>
+                        <div class="password-group">
+                            <input type="password" id="confirmResidentPassword" name="confirm_password" required minlength="8" placeholder="Re-enter new password">
+                            <button type="button" class="toggle-password" data-target="confirmResidentPassword" aria-label="Show password"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full" id="btnConfirmResetPass">Confirm & Reset Password <svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
+                </form>
+            </div>
+            
+            <p class="form-footer" style="margin-top: 15px;">Remembered your password? <a href="#" id="backToLoginFromForgot" class="switch-modal">Back to Login</a></p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Create a New Account</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="regFirstName">First Name</label>
+                    <input type="text" id="regFirstName" name="firstName" required>
+                </div>
+                <div class="form-group">
+                    <label for="regLastName">Last Name</label>
+                    <input type="text" id="regLastName" name="lastName" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <div class="password-group">
+                        <input type="password" id="regPassword" name="password" required>
+                        <button type="button" class="toggle-password" data-target="regPassword" aria-label="Show password"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="regConfirmPassword">Confirm Password</label>
+                    <div class="password-group">
+                        <input type="password" id="regConfirmPassword" name="confirmPassword" required>
+                        <button type="button" class="toggle-password" data-target="regConfirmPassword" aria-label="Show password"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Register</button>
+            </form>
+            <p class="form-footer">Already have an account? <a href="#" data-modal="loginModal" class="switch-modal">Login here</a></p>
+        </div>
+    </div>
+
+    <!-- Alert Modal -->
+    <div id="alertModal" class="modal">
+        <div class="modal-content alert-box">
+            <span class="close">&times;</span>
+            <h2 id="alertTitle">Notice</h2>
+            <p id="alertMessage"></p>
+            <div class="alert-buttons">
+                <button id="alertProceed" class="btn btn-primary">Login to Proceed</button>
+                <button id="alertCancel" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content profile-modal-content">
+            <span class="close" id="profileCloseBtn">&times;</span>
+            
+            <form id="profileForm" class="profile-form" enctype="multipart/form-data">
+                <div class="profile-header">
+                    <div class="profile-avatar-container">
+                        <div class="profile-avatar-wrapper" id="profileAvatarTrigger">
+                            <img src="" alt="Profile Picture" id="modalProfileAvatar" class="modal-profile-avatar" style="display: none;">
+                            <span class="modal-avatar-fallback" id="modalAvatarFallback"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0" fill="currentColor"/></svg></span>
+                            <div class="avatar-overlay">
+                                <span class="camera-icon"><svg class="inline-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h-4L8 7H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2-3Z"/><circle cx="12" cy="13" r="3"/></svg></span>
+                                <span class="overlay-text">Change Photo</span>
+                            </div>
+                        </div>
+                        <input type="file" id="profilePicInput" name="profilePic" accept="image/png, image/jpeg, image/jpg, image/webp, image/gif" style="display: none;">
+                        <div class="avatar-controls">
+                            <div class="avatar-btn-group">
+                                <button type="button" class="btn-avatar-upload" id="changePhotoBtn">Change Photo</button>
+                                <button type="button" class="btn-avatar-remove" id="removePhotoBtn" style="display: none;">Remove Photo</button>
+                            </div>
+                            <input type="hidden" id="removeProfilePic" name="removeProfilePic" value="0">
+                            <p class="avatar-hint">JPG, PNG, or WEBP (Max 5MB)</p>
+                        </div>
+                    </div>
+                    <div class="profile-header-info">
+                        <h2 id="profileHeaderName">User Profile</h2>
+                        <p id="profileHeaderEmail" class="profile-subtitle">user@example.com</p>
+                    </div>
+                </div>
+
+                <div id="profileStatusMessage" class="profile-status" style="display: none;"></div>
+
+                <div class="profile-form-grid">
+                    <!-- Section: Personal Info -->
+                    <div class="profile-form-section">
+                        <h3 class="section-title">Personal Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileFirstName">First Name *</label>
+                                <input type="text" id="profileFirstName" name="firstName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profileMiddleName">Middle Name</label>
+                                <input type="text" id="profileMiddleName" name="middleName">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileLastName">Last Name *</label>
+                                <input type="text" id="profileLastName" name="lastName" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="profileSuffix">Suffix</label>
+                                <input type="text" id="profileSuffix" name="suffix" placeholder="Jr., Sr., III">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileBirthdate">Birthdate</label>
+                                <input type="date" id="profileBirthdate" name="birthdate">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileGender">Gender</label>
+                                <select id="profileGender" name="gender">
+                                    <option value="">Select Gender...</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileCivilStatus">Civil Status</label>
+                                <select id="profileCivilStatus" name="civilStatus">
+                                    <option value="">Select Status...</option>
+                                    <option value="single">Single</option>
+                                    <option value="married">Married</option>
+                                    <option value="widowed">Widowed</option>
+                                    <option value="divorced">Divorced</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="profileNationality">Nationality</label>
+                                <input type="text" id="profileNationality" name="nationality" value="Filipino">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Change Password -->
+                    <div class="profile-form-section full-width">
+                        <h3 class="section-title">Change Password</h3>
+                        <p class="profile-section-hint">Leave these fields blank to keep your current password.</p>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileCurrentPassword">Current Password</label>
+                                <input type="password" id="profileCurrentPassword" name="currentPassword" autocomplete="current-password">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileNewPassword">New Password</label>
+                                <input type="password" id="profileNewPassword" name="newPassword" minlength="8" autocomplete="new-password">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileConfirmPassword">Confirm New Password</label>
+                            <input type="password" id="profileConfirmPassword" name="confirmPassword" minlength="8" autocomplete="new-password">
+                        </div>
+                    </div>
+
+                    <!-- Section: Contact & Address Info -->
+                    <div class="profile-form-section">
+                        <h3 class="section-title">Contact & Address</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileEmail">Email Address</label>
+                                <input type="email" id="profileEmail" name="email" readonly disabled class="input-disabled" title="Email cannot be modified directly">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileMobilePhone">Mobile Phone *</label>
+                                <input type="tel" id="profileMobilePhone" name="mobilePhone" required placeholder="09XX-XXX-YYYY" pattern="09[0-9]{2}-[0-9]{3}-[0-9]{4}" maxlength="13" inputmode="numeric">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileStreet">Street Address</label>
+                            <input type="text" id="profileStreet" name="street" placeholder="House number, building, street">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileBarangay">Barangay</label>
+                                <input type="text" id="profileBarangay" name="barangay" value="Barangay San Rafael I">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileCity">City / Municipality</label>
+                                <input type="text" id="profileCity" name="city" value="San Jose del Monte">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileProvince">Province</label>
+                                <input type="text" id="profileProvince" name="province" value="Bulacan">
+                            </div>
+                            <div class="form-group">
+                                <label for="profileZipCode">ZIP Code</label>
+                                <input type="text" id="profileZipCode" name="zipCode" value="3024">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Resident Identification -->
+                    <div class="profile-form-section full-width">
+                        <h3 class="section-title">Resident Identification</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileIdType">Valid ID Type</label>
+                                <select id="profileIdType" name="idType">
+                                    <option value="">Select ID...</option>
+                                    <option value="national">National ID</option>
+                                    <option value="passport">Passport</option>
+                                    <option value="drivers">Driver's License</option>
+                                    <option value="voters">Voter's ID</option>
+                                    <option value="tin">TIN Card</option>
+                                    <option value="sss">SSS ID</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="profileIdNumber">ID Number</label>
+                                <input type="text" id="profileIdNumber" name="idNumber" placeholder="Enter ID number">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="profileEmploymentStatus">Employment Status *</label>
+                                <select id="profileEmploymentStatus" name="employmentStatus" required>
+                                    <option value="">Select...</option>
+                                    <option value="unemployed">Unemployed</option>
+                                    <option value="student">Student</option>
+                                    <option value="employed">Employed</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="profileOccupationGroup" style="display:none;">
+                                <label for="profileOccupation">Occupation *</label>
+                                <input type="text" id="profileOccupation" name="occupation" placeholder="e.g. Employee, Self-Employed">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-modal-actions">
+                    <button type="button" class="btn btn-secondary" id="profileCancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                        <span class="btn-text">Save Changes</span>
+                        <span class="btn-spinner" style="display: none;">Saving...</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/language.js"></script>
+    <script src="js/landing.js"></script>
+</body>
+</html>
