@@ -10,7 +10,7 @@ export class SupabaseConfigurationError extends Error {
 export function supabaseConfigurationResponse(error: unknown) {
   if (!(error instanceof SupabaseConfigurationError)) throw error;
   return NextResponse.json(
-    { message: "Supabase is not configured. Set SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, and SUPABASE_SECRET_KEY in the app environment, then restart or redeploy." },
+    { message: error.message },
     { status: 503 },
   );
 }
