@@ -7,6 +7,7 @@ import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseConfigurationResponse } from "@/lib/supabase/errors";
 
 const requestSchema = z.object({ email: z.email().transform((value) => value.toLowerCase()) });
+const resendCooldownMs = 2 * 60_000;
 
 export async function POST(request: Request) {
   const parsed = requestSchema.safeParse(await request.json().catch(() => null));
@@ -27,14 +28,33 @@ export async function POST(request: Request) {
     .eq("email", email)
     .maybeSingle();
 
-  if (previous?.sent_at && Date.now() - new Date(previous.sent_at).getTime() < 60_000) {
-    return NextResponse.json({ message: "Please wait a minute before requesting another code." }, { status: 429 });
+  if (previous?.sent_at) {
+    const remainingMs = resendCooldownMs - (Date.now() - new Date(previous.sent_at).getTime());
+    if (remainingMs > 0) {
+      return NextResponse.json(
+        {
+          message: "Please wait two minutes before requesting another code.",
+          retryAfterSeconds: Math.ceil(remainingMs / 1000),
+        },
+        { status: 429 },
+      );
+    }
   }
 
   const code = String(randomInt(100_000, 1_000_000));
   const expiresAt = new Date(Date.now() + 10 * 60_000).toISOString();
+  let codeDigest: string;
+  try {
+    codeDigest = digestOtp(email, code);
+  } catch (error) {
+    console.error("Could not secure an email verification code.", error);
+    return NextResponse.json(
+      { message: "Set APP_SECRET to a random value of at least 32 characters, then restart the Next.js server." },
+      { status: 500 },
+    );
+  }
   const { error: saveError } = await supabase.from("email_verifications").upsert(
-    { email, code_digest: digestOtp(email, code), expires_at: expiresAt, attempts: 0, verified_at: null, sent_at: new Date().toISOString() },
+    { email, code_digest: codeDigest, expires_at: expiresAt, attempts: 0, verified_at: null, sent_at: new Date().toISOString() },
     { onConflict: "email" },
   );
   if (saveError) {

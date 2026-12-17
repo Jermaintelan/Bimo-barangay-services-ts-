@@ -1,6 +1,6 @@
 # BIMO Barangay Services
 
-The Next.js App Router application is the new resident-facing portal. It uses Tailwind CSS and shadcn/ui-style components, Supabase Auth/Postgres/Storage, Nodemailer for verification email, and the existing BIMO FastAPI identity service for face-match and liveness checks.
+This is the Next.js App Router application for resident and staff services. It uses Tailwind CSS with shadcn/ui components, Supabase Auth/Postgres/Storage, Nodemailer for email, and the BIMO FastAPI identity service for face-match and liveness checks.
 
 ## Local setup
 
@@ -23,7 +23,7 @@ The app recognizes `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SEC
 
 ## Staff administration portal
 
-The Next.js staff portal is available at `/admin/login`. It keeps the legacy staff sign-in flow (email security code followed by password) and dashboard functions: request review/status notifications, pickup QR validation, document pricing/settings, announcements, resident account management, and Master Admin staff controls. The PHP staff portal remains unchanged.
+The staff portal is available at `/admin/login`. It supports email-code and password sign-in, request review and notifications, pickup QR validation, document pricing and settings, announcements, resident account management, and Master Admin staff controls.
 
 Apply the migrations before using the staff portal; the second migration adds staff email and OTP storage plus announcement author/update fields. Configure the same SMTP settings and `APP_SECRET` used by the resident portal so staff login codes and request notifications can be sent.
 
@@ -41,13 +41,13 @@ Create the first Master Admin in two steps:
      set email = excluded.email, full_name = excluded.full_name, role = 'admin', status = 'active';
    ```
 
-After signing in, a Master Admin can create additional staff/admin accounts from the dashboard. Existing MySQL staff accounts are not automatically copied into Supabase Auth; the PHP login and database remain unchanged, and old password hashes cannot be used directly for Supabase Auth.
+After signing in, a Master Admin can create additional staff/admin accounts from the dashboard. Existing MySQL staff accounts are not automatically copied into Supabase Auth, and old password hashes cannot be used directly for Supabase Auth.
 
 ## Supabase and existing records
 
 The migration creates the PostgreSQL tables, private `resident-documents` storage bucket, row-level policies, document catalog, and public announcements needed by the migrated flows. The existing `barangay_services.sql` is a MySQL dump; it is **not** a Supabase migration and must not be run in the Supabase SQL editor.
 
-Existing MySQL resident/admin records and uploaded files are not copied automatically. Before switching production traffic, export and migrate the needed records into the new schema, upload private files to Supabase Storage, and provision staff identities in Supabase Auth plus `staff_profiles`. Legacy password hashes are not imported as Supabase credentials; residents and staff will need an approved password-reset/re-enrollment process. Keep the existing PHP deployment available until its remaining staff and account-management features have been migrated and verified.
+Existing MySQL resident/admin records and uploaded files are not copied automatically. Before switching production traffic, export and migrate the needed records into the existing Supabase schema, upload private files to Supabase Storage, and provision staff identities in Supabase Auth plus `staff_profiles`. Legacy password hashes are not imported as Supabase credentials; residents and staff will need an approved password-reset/re-enrollment process.
 
 ## Identity verification
 

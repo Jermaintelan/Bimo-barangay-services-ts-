@@ -3,24 +3,24 @@
 @tailwind utilities;
 
 :root {
-  --background: 210 40% 98%;
-  --foreground: 222 47% 11%;
+  --background: 0 0% 98%;
+  --foreground: 0 0% 10%;
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --primary: 218 75% 27%;
+  --card-foreground: 0 0% 10%;
+  --primary: 0 0% 16%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 222 47% 18%;
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 43%;
-  --accent: 153 48% 94%;
-  --accent-foreground: 158 54% 24%;
+  --secondary: 0 0% 94%;
+  --secondary-foreground: 0 0% 18%;
+  --muted: 0 0% 95%;
+  --muted-foreground: 0 0% 42%;
+  --accent: 0 0% 93%;
+  --accent-foreground: 0 0% 16%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  --border: 214 32% 88%;
-  --input: 214 32% 84%;
-  --ring: 158 66% 38%;
-  --radius: 0.8rem;
+  --border: 0 0% 88%;
+  --input: 0 0% 82%;
+  --ring: 0 0% 35%;
+  --radius: 0.625rem;
 }
 
 * {
@@ -35,7 +35,7 @@ body {
   min-height: 100vh;
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
   text-rendering: optimizeLegibility;
 }
 

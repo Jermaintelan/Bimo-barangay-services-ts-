@@ -19,6 +19,7 @@ export function SiteHeader() {
           <Link className="text-sm font-medium text-slate-600 transition hover:text-primary" href="/#services">Services</Link>
           <Link className="text-sm font-medium text-slate-600 transition hover:text-primary" href="/#announcements">Announcements</Link>
           <Link className="text-sm font-medium text-slate-600 transition hover:text-primary" href="/#about">About</Link>
+          <Link className="text-sm font-medium text-slate-600 transition hover:text-primary" href="/contact">Contact</Link>
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <Link className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:block" href="/login">Sign in</Link>

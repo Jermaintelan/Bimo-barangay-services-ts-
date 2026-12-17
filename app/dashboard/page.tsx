@@ -51,7 +51,7 @@ export default async function DashboardPage() {
       <main className="page-shell py-10 md:py-14">
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.15em] text-emerald-800">Resident portal</p>
+            <p className="text-xs font-bold uppercase tracking-[.15em] text-neutral-600">Resident portal</p>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">Good day, {profile.first_name}</h1>
             <p className="mt-2 text-sm text-slate-600">View your barangay service requests and account status.</p>
           </div>
@@ -64,19 +64,19 @@ export default async function DashboardPage() {
         <div className="mt-7 grid gap-4 md:grid-cols-3">
           <Card className="border-slate-200">
             <CardContent className="flex items-center gap-4 p-5">
-              <span className="grid size-11 place-items-center rounded-xl bg-blue-50 text-blue-800"><FileText size={20} /></span>
+              <span className="grid size-11 place-items-center rounded-xl bg-neutral-100 text-neutral-800"><FileText size={20} /></span>
               <div><p className="text-xs text-slate-500">Document requests</p><p className="mt-1 text-xl font-bold text-slate-950">{requestError ? "—" : requests?.length ?? 0}</p></div>
             </CardContent>
           </Card>
           <Card className="border-slate-200">
             <CardContent className="flex items-center gap-4 p-5">
-              <span className="grid size-11 place-items-center rounded-xl bg-emerald-50 text-emerald-800"><ShieldCheck size={20} /></span>
+              <span className="grid size-11 place-items-center rounded-xl bg-neutral-100 text-neutral-800"><ShieldCheck size={20} /></span>
               <div><p className="text-xs text-slate-500">Identity verification</p><p className="mt-1 text-sm font-bold text-slate-950">{readableStatus(profile.identity_verification_status)}</p></div>
             </CardContent>
           </Card>
           <Card className="border-slate-200">
             <CardContent className="flex items-center gap-4 p-5">
-              <span className="grid size-11 place-items-center rounded-xl bg-amber-50 text-amber-800"><Clock3 size={20} /></span>
+              <span className="grid size-11 place-items-center rounded-xl bg-neutral-100 text-neutral-800"><Clock3 size={20} /></span>
               <div><p className="text-xs text-slate-500">Account status</p><p className="mt-1 text-sm font-bold text-slate-950">{readableStatus(profile.status)}</p></div>
             </CardContent>
           </Card>

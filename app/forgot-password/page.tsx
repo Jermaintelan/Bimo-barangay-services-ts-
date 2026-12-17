@@ -9,7 +9,7 @@ export default function ForgotPasswordPage() {
       <main className="page-shell py-12 md:py-16">
         <div className="mx-auto max-w-lg">
           <div className="mb-7 text-center">
-            <p className="text-xs font-bold uppercase tracking-[.15em] text-emerald-800">Account recovery</p>
+            <p className="text-xs font-bold uppercase tracking-[.15em] text-neutral-600">Account recovery</p>
             <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">Reset your password</h1>
             <p className="mt-2 text-sm text-slate-600">We’ll email you a one-time code to securely update your password.</p>
           </div>

@@ -50,11 +50,11 @@ export function ServiceCatalog() {
           <CardContent className="p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/5 text-primary"><FileText size={20} /></span>
-              <Badge className={service.is_free ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-700"}>
+              <Badge className="bg-neutral-100 text-neutral-700">
                 {service.is_free ? "No fee" : `₱${Number(service.fee_amount).toFixed(2)}`}
               </Badge>
             </div>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-emerald-800">{service.category}</p>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-neutral-600">{service.category}</p>
             <h2 className="mt-1 text-lg font-bold text-slate-950">{service.name}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">{service.description}</p>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-slate-500">

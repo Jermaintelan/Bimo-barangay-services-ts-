@@ -33,7 +33,7 @@ export default async function DocumentRequestPage({
       <SiteHeader />
       <main className="page-shell py-10 md:py-14">
         <div className="mx-auto max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[.15em] text-emerald-800">Online application</p>
+          <p className="text-xs font-bold uppercase tracking-[.15em] text-neutral-600">Online application</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Request a document</h1>
           <p className="mt-3 text-sm leading-6 text-slate-600">Select the service you need and verify your identity with the ID on your resident account.</p>
           <DocumentRequestForm email={data.user.email || ""} initialDocument={document || ""} />

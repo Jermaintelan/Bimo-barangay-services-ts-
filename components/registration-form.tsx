@@ -244,8 +244,18 @@ export function RegistrationForm() {
   const [emailCode, setEmailCode] = useState("");
   const [emailVerified, setEmailVerified] = useState(false);
   const [verifiedEmail, setVerifiedEmail] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<StatusMessage>(null);
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const timeout = window.setTimeout(() => {
+      setResendSeconds((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    return () => window.clearTimeout(timeout);
+  }, [resendSeconds]);
 
   useEffect(() => {
     function markLeavingRegistration() {
@@ -304,9 +314,11 @@ export function RegistrationForm() {
     } else if (!saveRegistrationData({ ...data, [name]: value })) {
       setStatus({ kind: "info", text: "Your browser could not save these details. Keep this page open while you complete registration." });
     }
-    if (name === "email" && value.trim().toLowerCase() !== verifiedEmail) {
+    if (name === "email" && value.trim().toLowerCase() !== data.email.trim().toLowerCase()) {
       setEmailVerified(false);
       setVerifiedEmail("");
+      setCodeSent(false);
+      setResendSeconds(0);
       setIdentity(null);
       setIdentityRevision((current) => current + 1);
     }
@@ -341,8 +353,17 @@ export function RegistrationForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: data.email }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || "The code could not be sent.");
+      const result = await response.json().catch(() => null);
+      if (response.status === 429 && typeof result?.retryAfterSeconds === "number") {
+        setCodeSent(true);
+        setResendSeconds(result.retryAfterSeconds);
+      }
+      if (!response.ok) {
+        throw new Error(result?.message || `The code could not be sent (server returned ${response.status}).`);
+      }
+      if (!result?.message) throw new Error("The server returned an invalid response. Please try again.");
+      setCodeSent(true);
+      setResendSeconds(120);
       setStatus({ kind: "success", text: result.message });
     } catch (error) {
       setStatus({ kind: "error", text: error instanceof Error ? error.message : "The code could not be sent." });
@@ -364,8 +385,11 @@ export function RegistrationForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: data.email, code: emailCode }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || "The code could not be verified.");
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(result?.message || `The code could not be verified (server returned ${response.status}).`);
+      }
+      if (!result?.message) throw new Error("The server returned an invalid response. Please try again.");
       const normalizedEmail = data.email.trim().toLowerCase();
       setEmailVerified(true);
       setVerifiedEmail(normalizedEmail);
@@ -511,9 +535,15 @@ export function RegistrationForm() {
                 <h2 className="mb-4 text-sm font-bold text-slate-800">Verify your email</h2>
                 <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                   <Field label="Email address" name="email" type="email" value={data.email} onChange={updateField} required autoComplete="email" />
-                  <Button onClick={sendCode} disabled={busy || emailVerified} variant="outline" className="sm:min-w-44">
+                  <Button onClick={sendCode} disabled={busy || emailVerified || resendSeconds > 0} variant="outline" className="sm:min-w-44">
                     {busy ? <LoaderCircle className="animate-spin" size={16} /> : <MailCheck size={16} />}
-                    {emailVerified ? "Email verified" : "Send code"}
+                    {emailVerified
+                      ? "Email verified"
+                      : resendSeconds > 0
+                        ? `Resend in ${Math.floor(resendSeconds / 60)}:${String(resendSeconds % 60).padStart(2, "0")}`
+                        : codeSent
+                          ? "Resend code"
+                          : "Send code"}
                   </Button>
                 </div>
                 {!emailVerified && (
