@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarDays, Megaphone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { useUiSettings } from "@/components/ui-settings-provider";
 
 interface Announcement {
   id: number;
@@ -14,6 +15,7 @@ interface Announcement {
 }
 
 export function Announcements() {
+  const { t, locale } = useUiSettings();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
@@ -39,15 +41,15 @@ export function Announcements() {
   return (
     <div className="mt-8 grid gap-4 md:grid-cols-3">
       {status === "loading" && [1, 2, 3].map((item) => (
-        <div key={item} className="h-52 animate-pulse rounded-2xl border bg-white" aria-label="Loading announcement" />
+        <div key={item} className="h-52 animate-pulse rounded-2xl border bg-white" aria-label={t("Loading announcement")} />
       ))}
       {status === "error" && (
         <p role="status" className="col-span-full rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Community updates are temporarily unavailable. Please try again later.
+          {t("Community updates are temporarily unavailable. Please try again later.")}
         </p>
       )}
       {status === "ready" && announcements.length === 0 && (
-        <p className="col-span-full rounded-xl border bg-white p-5 text-sm text-slate-600">There are no current announcements.</p>
+        <p className="col-span-full rounded-xl border bg-white p-5 text-sm text-slate-600">{t("There are no current announcements.")}</p>
       )}
       {status === "ready" && announcements.map((item) => (
         <Card key={item.id} className="border-slate-200 bg-white transition hover:-translate-y-0.5 hover:shadow-soft">
@@ -60,7 +62,7 @@ export function Announcements() {
             <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">{item.content}</p>
             <div className="mt-5 flex items-center gap-2 border-t pt-4 text-xs font-medium text-slate-500">
               <CalendarDays size={15} />
-              {new Intl.DateTimeFormat("en-PH", { dateStyle: "medium" }).format(new Date(item.created_at))}
+              {new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", { dateStyle: "medium" }).format(new Date(item.created_at))}
               <ArrowUpRight className="ml-auto" size={15} />
             </div>
           </CardContent>

@@ -23,6 +23,26 @@
   --radius: 0.625rem;
 }
 
+[data-theme="dark"] {
+  --background: 222 24% 10%;
+  --foreground: 210 25% 94%;
+  --card: 222 22% 13%;
+  --card-foreground: 210 25% 94%;
+  --primary: 210 20% 88%;
+  --primary-foreground: 222 24% 12%;
+  --secondary: 222 18% 19%;
+  --secondary-foreground: 210 25% 94%;
+  --muted: 222 18% 17%;
+  --muted-foreground: 215 14% 70%;
+  --accent: 222 18% 21%;
+  --accent-foreground: 210 25% 94%;
+  --destructive: 0 62% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 217 18% 27%;
+  --input: 217 18% 31%;
+  --ring: 210 18% 74%;
+}
+
 * {
   border-color: hsl(var(--border));
 }
@@ -37,6 +57,62 @@ body {
   color: hsl(var(--foreground));
   font-family: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
   text-rendering: optimizeLegibility;
+}
+
+[data-theme="dark"] body {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-white\/90 {
+  background-color: hsl(var(--card)) !important;
+}
+
+[data-theme="dark"] .bg-slate-50,
+[data-theme="dark"] .bg-neutral-50,
+[data-theme="dark"] .bg-gray-50,
+[data-theme="dark"] .bg-slate-100,
+[data-theme="dark"] .bg-neutral-100,
+[data-theme="dark"] .bg-gray-100 {
+  background-color: hsl(var(--muted)) !important;
+}
+
+[data-theme="dark"] .text-slate-950,
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-slate-800,
+[data-theme="dark"] .text-slate-700,
+[data-theme="dark"] .text-neutral-950,
+[data-theme="dark"] .text-neutral-900,
+[data-theme="dark"] .text-neutral-800,
+[data-theme="dark"] .text-neutral-700,
+[data-theme="dark"] .text-gray-900,
+[data-theme="dark"] .text-gray-800,
+[data-theme="dark"] .text-gray-700,
+[data-theme="dark"] [class~="text-[#1a2530]"],
+[data-theme="dark"] [class~="text-[#2d3748]"] {
+  color: hsl(var(--foreground)) !important;
+}
+
+[data-theme="dark"] .text-slate-600,
+[data-theme="dark"] .text-slate-500,
+[data-theme="dark"] .text-neutral-600,
+[data-theme="dark"] .text-neutral-500,
+[data-theme="dark"] .text-gray-600,
+[data-theme="dark"] .text-gray-500 {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-slate-300,
+[data-theme="dark"] .border-neutral-200,
+[data-theme="dark"] .border-neutral-300,
+[data-theme="dark"] .border-gray-200,
+[data-theme="dark"] .border-gray-300 {
+  border-color: hsl(var(--border)) !important;
+}
+
+[data-theme="dark"] [class~="bg-[#f4f6f9]"] {
+  background-color: hsl(var(--background)) !important;
 }
 
 ::selection {

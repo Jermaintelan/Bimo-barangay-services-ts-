@@ -199,6 +199,7 @@ export async function POST(request: Request) {
   const frontPath = `${userId}/id-front-${randomUUID()}.${frontImage.type.split("/")[1]}`;
   const backPath = `${userId}/id-back-${randomUUID()}.${backImage.type.split("/")[1]}`;
   const uploadedPaths: string[] = [];
+  let duplicateProfileConflict = false;
 
   try {
     const { error: frontUploadError } = await storage.upload(frontPath, frontImage, {
@@ -244,6 +245,10 @@ export async function POST(request: Request) {
       face_descriptor: registration.faceDescriptor,
       identity_verification_status: "verified",
     });
+    if (profileError?.code === "23505") {
+      duplicateProfileConflict = true;
+      throw profileError;
+    }
     if (profileError) throw profileError;
 
     const { error: verificationError } = await supabase.from("identity_verifications").insert({
@@ -256,13 +261,19 @@ export async function POST(request: Request) {
     });
     if (verificationError) throw verificationError;
   } catch (error) {
-    console.error("Could not finish resident registration.", error);
+    if (!duplicateProfileConflict) console.error("Could not finish resident registration.", error);
     if (uploadedPaths.length) {
       const { error: removeError } = await storage.remove(uploadedPaths);
       if (removeError) console.error("Could not remove incomplete resident ID uploads.", removeError);
     }
     const { error: deleteUserError } = await supabase.auth.admin.deleteUser(userId);
     if (deleteUserError) console.error("Could not remove an incomplete resident auth account.", deleteUserError);
+    if (duplicateProfileConflict) {
+      return NextResponse.json(
+        { message: "An account already uses this email or ID number. Contact the barangay office for account recovery." },
+        { status: 409 },
+      );
+    }
     return NextResponse.json({ message: "Your account could not be saved. Please try again." }, { status: 503 });
   }
 

@@ -5,9 +5,11 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, FileImage, LoaderCircle, MailCheck, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FaceVerification } from "@/components/face-verification";
+import { AccountRecoveryNote } from "@/components/account-recovery-note";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useUiSettings } from "@/components/ui-settings-provider";
 
 type RegistrationData = {
   firstName: string;
@@ -172,16 +174,17 @@ function Field({
   placeholder?: string;
   autoComplete?: string;
 }) {
+  const { t } = useUiSettings();
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-slate-700">{label}{required && <span className="ml-1 text-rose-600" aria-hidden="true">*</span>}</span>
+      <span className="text-sm font-medium text-slate-700">{t(label)}{required && <span className="ml-1 text-rose-600" aria-hidden="true">*</span>}</span>
       <Input
         name={name}
         type={type}
         value={value}
         onChange={onChange}
         required={required}
-        placeholder={placeholder}
+        placeholder={placeholder ? t(placeholder) : undefined}
         autoComplete={autoComplete}
       />
     </label>
@@ -203,9 +206,10 @@ function SelectField({
   options: string[];
   required?: boolean;
 }) {
+  const { t } = useUiSettings();
   return (
     <label className="block space-y-1.5">
-      <span className="text-sm font-medium text-slate-700">{label}{required && <span className="ml-1 text-rose-600" aria-hidden="true">*</span>}</span>
+      <span className="text-sm font-medium text-slate-700">{t(label)}{required && <span className="ml-1 text-rose-600" aria-hidden="true">*</span>}</span>
       <select
         name={name}
         value={value}
@@ -213,8 +217,8 @@ function SelectField({
         required={required}
         className="h-11 w-full rounded-lg border border-input bg-white px-3 text-sm text-slate-900 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <option value="">Select {label.toLowerCase()}</option>
-        {options.map((option) => <option key={option} value={option}>{option}</option>)}
+        <option value="">{t("Select")} {t(label).toLowerCase()}</option>
+        {options.map((option) => <option key={option} value={option}>{t(option)}</option>)}
       </select>
     </label>
   );
@@ -225,6 +229,7 @@ function fileIsSupported(file: File) {
 }
 
 export function RegistrationForm() {
+  const { t } = useUiSettings();
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const draftSnapshot = useSyncExternalStore(
@@ -469,28 +474,30 @@ export function RegistrationForm() {
 
   return (
     <div>
-      <div className="mb-6 grid grid-cols-2 gap-3" aria-label="Registration progress">
+      <div className="mb-6 grid grid-cols-2 gap-3" aria-label={t("Registration progress")}>
         {[
-          { number: 1, title: "Your details", subtitle: "Personal information & email" },
-          { number: 2, title: "Secure your account", subtitle: "ID, face check & password" },
+      { number: 1, title: "Your details", subtitle: "Personal information & email" },
+      { number: 2, title: "Secure your account", subtitle: "ID, face check & password" },
         ].map((item) => (
           <div key={item.number} className={`flex items-center gap-3 rounded-xl border p-3 ${step === item.number ? "border-primary/30 bg-white shadow-sm" : step > item.number ? "border-emerald-200 bg-emerald-50/60" : "bg-slate-50"}`}>
             <span className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${step > item.number ? "bg-emerald-700 text-white" : step === item.number ? "bg-primary text-white" : "bg-slate-200 text-slate-500"}`}>
               {step > item.number ? <Check size={17} /> : item.number}
             </span>
-            <span className="min-w-0"><span className="block text-xs font-bold text-slate-900 sm:text-sm">{item.title}</span><span className="hidden text-[11px] text-slate-500 sm:block">{item.subtitle}</span></span>
+            <span className="min-w-0"><span className="block text-xs font-bold text-slate-900 sm:text-sm">{t(item.title)}</span><span className="hidden text-[11px] text-slate-500 sm:block">{t(item.subtitle)}</span></span>
           </div>
         ))}
       </div>
 
       <p className="mb-5 text-xs leading-5 text-slate-500">
-        Your details are saved for this tab and restored after a refresh. Passwords, email codes, uploaded IDs, and face checks are not saved. Leaving registration clears the saved details.
+        {t("Your details are saved for this tab and restored after a refresh. Passwords, email codes, uploaded IDs, and face checks are not saved. Leaving registration clears the saved details.")}
       </p>
+
+      <AccountRecoveryNote />
 
       {status && (
         <div role="status" className={`mb-5 flex items-start gap-2 rounded-xl border px-4 py-3 text-sm ${status.kind === "error" ? "border-rose-200 bg-rose-50 text-rose-800" : status.kind === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-slate-50 text-slate-700"}`}>
           {status.kind === "success" ? <CheckCircle2 className="mt-0.5 shrink-0" size={17} /> : <ShieldCheck className="mt-0.5 shrink-0" size={17} />}
-          {status.text}
+          {t(status.text)}
         </div>
       )}
 
@@ -498,12 +505,12 @@ export function RegistrationForm() {
         <form id="registration-step-one" onSubmit={continueToIdentity}>
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="border-b bg-white">
-              <CardTitle className="text-lg">Personal information</CardTitle>
-              <p className="text-sm text-slate-500">Use the same name and details shown on your valid ID.</p>
+              <CardTitle className="text-lg">{t("Personal information")}</CardTitle>
+              <p className="text-sm text-slate-500">{t("Use the same name and details shown on your valid ID.")}</p>
             </CardHeader>
             <CardContent className="space-y-7 p-5 md:p-7">
               <div>
-                <h2 className="mb-4 text-sm font-bold text-slate-800">About you</h2>
+                <h2 className="mb-4 text-sm font-bold text-slate-800">{t("About you")}</h2>
                 <div className={stepOneClass}>
                   <Field label="First name" name="firstName" value={data.firstName} onChange={updateField} required autoComplete="given-name" />
                   <Field label="Last name" name="lastName" value={data.lastName} onChange={updateField} required autoComplete="family-name" />
@@ -519,7 +526,7 @@ export function RegistrationForm() {
               </div>
 
               <div className="border-t pt-6">
-                <h2 className="mb-4 text-sm font-bold text-slate-800">Address & contact</h2>
+                <h2 className="mb-4 text-sm font-bold text-slate-800">{t("Address & contact")}</h2>
                 <div className={stepOneClass}>
                   <div className="sm:col-span-2"><Field label="House number and street" name="street" value={data.street} onChange={updateField} required autoComplete="street-address" /></div>
                   <Field label="Barangay" name="barangay" value={data.barangay} onChange={updateField} required />
@@ -532,32 +539,32 @@ export function RegistrationForm() {
               </div>
 
               <div className="border-t pt-6">
-                <h2 className="mb-4 text-sm font-bold text-slate-800">Verify your email</h2>
+                <h2 className="mb-4 text-sm font-bold text-slate-800">{t("Verify your email")}</h2>
                 <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                   <Field label="Email address" name="email" type="email" value={data.email} onChange={updateField} required autoComplete="email" />
                   <Button onClick={sendCode} disabled={busy || emailVerified || resendSeconds > 0} variant="outline" className="sm:min-w-44">
                     {busy ? <LoaderCircle className="animate-spin" size={16} /> : <MailCheck size={16} />}
                     {emailVerified
-                      ? "Email verified"
+                      ? t("Email verified")
                       : resendSeconds > 0
-                        ? `Resend in ${Math.floor(resendSeconds / 60)}:${String(resendSeconds % 60).padStart(2, "0")}`
+                        ? t("Resend in {time}", { time: `${Math.floor(resendSeconds / 60)}:${String(resendSeconds % 60).padStart(2, "0")}` })
                         : codeSent
-                          ? "Resend code"
-                          : "Send code"}
+                          ? t("Resend code")
+                          : t("Send code")}
                   </Button>
                 </div>
                 {!emailVerified && (
                   <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">
-                    <Input value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6-digit verification code" aria-label="Email verification code" />
+                    <Input value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder={t("6-digit verification code")} aria-label={t("Email verification code")} />
                     <Button onClick={verifyEmail} disabled={busy || emailCode.length !== 6} variant="secondary" className="sm:min-w-44">
-                      {busy ? <LoaderCircle className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} Verify email
+                      {busy ? <LoaderCircle className="animate-spin" size={16} /> : <CheckCircle2 size={16} />} {t("Verify email")}
                     </Button>
                   </div>
                 )}
-                {emailVerified && <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-emerald-800"><CheckCircle2 size={16} /> {verifiedEmail} is verified.</p>}
+                {emailVerified && <p className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-emerald-800"><CheckCircle2 size={16} /> {t("{email} is verified.", { email: verifiedEmail })}</p>}
               </div>
               <div className="flex justify-end border-t pt-5">
-                <Button type="submit">Continue to identity check <ArrowRight size={17} /></Button>
+                <Button type="submit">{t("Continue to identity check")} <ArrowRight size={17} /></Button>
               </div>
             </CardContent>
           </Card>
@@ -566,8 +573,8 @@ export function RegistrationForm() {
         <form onSubmit={createAccount} className="space-y-5">
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="border-b bg-white">
-              <CardTitle className="text-lg">Identity and valid ID</CardTitle>
-              <p className="text-sm text-slate-500">Upload both sides of one valid ID. The front must clearly show your face.</p>
+              <CardTitle className="text-lg">{t("Identity and valid ID")}</CardTitle>
+              <p className="text-sm text-slate-500">{t("Upload both sides of one valid ID. The front must clearly show your face.")}</p>
             </CardHeader>
             <CardContent className="space-y-6 p-5 md:p-7">
               <div className="grid gap-5 sm:grid-cols-2">
@@ -584,7 +591,7 @@ export function RegistrationForm() {
                   <label key={item.kind} className="block cursor-pointer rounded-xl border border-dashed bg-slate-50 p-4 transition hover:border-primary/50 hover:bg-white">
                     <span className="flex items-center gap-3">
                       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-slate-600 shadow-sm"><FileImage size={19} /></span>
-                      <span className="min-w-0"><span className="block text-sm font-semibold text-slate-800">{item.label}</span><span className="block truncate text-xs text-slate-500">{item.file?.name || "JPG, PNG, or WebP · up to 5 MB"}</span></span>
+                      <span className="min-w-0"><span className="block text-sm font-semibold text-slate-800">{t(item.label)}</span><span className="block truncate text-xs text-slate-500">{item.file?.name || t("JPG, PNG, or WebP · up to 5 MB")}</span></span>
                     </span>
                     <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => updateFile(item.kind, event.target.files?.[0])} />
                   </label>
@@ -593,7 +600,7 @@ export function RegistrationForm() {
               <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
                 <label className="flex items-start gap-3 text-sm leading-6 text-emerald-950">
                   <input type="checkbox" checked={consentAccepted} onChange={(event) => { setConsentAccepted(event.target.checked); setIdentity(null); }} className="mt-1 size-4 accent-emerald-700" />
-                  <span><strong>Identity-processing notice.</strong> I consent to the Barangay using my ID images and face descriptor to verify my identity and prevent duplicate resident accounts. Five live camera frames are sent to the configured identity verification service for matching and liveness checks; frames are not retained by that service.</span>
+                  <span><strong>{t("Identity-processing notice.")}</strong> {t("I consent to the Barangay using my ID images and face descriptor to verify my identity and prevent duplicate resident accounts. Five live camera frames are sent to the configured identity verification service for matching and liveness checks; frames are not retained by that service.")}</span>
                 </label>
               </div>
               <FaceVerification
@@ -608,26 +615,26 @@ export function RegistrationForm() {
 
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="border-b bg-white">
-              <CardTitle className="text-lg">Secure your account</CardTitle>
-              <p className="text-sm text-slate-500">Your password is securely managed by Supabase Auth.</p>
+              <CardTitle className="text-lg">{t("Secure your account")}</CardTitle>
+              <p className="text-sm text-slate-500">{t("Your password is securely managed by Supabase Auth.")}</p>
             </CardHeader>
             <CardContent className="space-y-5 p-5 md:p-7">
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field label="Password" name="password" type="password" value={data.password} onChange={updateField} required autoComplete="new-password" />
                 <Field label="Confirm password" name="confirmPassword" type="password" value={data.confirmPassword} onChange={updateField} required autoComplete="new-password" />
               </div>
-              <p className="text-xs text-slate-500">Use at least 8 characters, including an uppercase letter, a lowercase letter, and a number.</p>
+              <p className="text-xs text-slate-500">{t("Use at least 8 characters, including an uppercase letter, a lowercase letter, and a number.")}</p>
               <label className="flex items-start gap-3 text-sm leading-6 text-slate-700">
                 <input type="checkbox" checked={agreeTerms} onChange={(event) => setAgreeTerms(event.target.checked)} className="mt-1 size-4 accent-primary" />
-                <span>I confirm that the information provided is accurate and agree to the Barangay portal&apos;s terms of service and privacy notice.</span>
+                <span>{t("I confirm that the information provided is accurate and agree to the Barangay portal's terms of service and privacy notice.")}</span>
               </label>
               <div className="flex flex-col-reverse justify-between gap-3 border-t pt-5 sm:flex-row">
-                <Button type="button" variant="outline" onClick={() => { setStep(1); setStatus(null); }}><ArrowLeft size={17} /> Back to details</Button>
+                <Button type="button" variant="outline" onClick={() => { setStep(1); setStatus(null); }}><ArrowLeft size={17} /> {t("Back to details")}</Button>
                 <Button type="submit" disabled={busy || !identity?.token || !emailVerified || !consentAccepted || !agreeTerms}>
-                  {busy ? <><LoaderCircle className="animate-spin" size={17} /> Creating account…</> : <><ShieldCheck size={17} /> Create resident account</>}
+                  {busy ? <><LoaderCircle className="animate-spin" size={17} /> {t("Creating account…")}</> : <><ShieldCheck size={17} /> {t("Create resident account")}</>}
                 </Button>
               </div>
-              <p className="text-center text-sm text-slate-500">Already have an account? <Link href="/login" className="font-semibold text-primary hover:underline">Sign in</Link></p>
+              <p className="text-center text-sm text-slate-500">{t("Already have an account?")} <Link href="/login" className="font-semibold text-primary hover:underline">{t("Sign in")}</Link></p>
             </CardContent>
           </Card>
         </form>

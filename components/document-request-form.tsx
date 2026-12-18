@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useUiSettings } from "@/components/ui-settings-provider";
 
 interface DocumentService {
   id: number;
@@ -21,6 +22,7 @@ interface DocumentService {
 }
 
 export function DocumentRequestForm({ email, initialDocument }: { email: string; initialDocument: string }) {
+  const { t } = useUiSettings();
   const [services, setServices] = useState<DocumentService[]>([]);
   const [serviceCode, setServiceCode] = useState(initialDocument);
   const [purpose, setPurpose] = useState("");
@@ -94,20 +96,20 @@ export function DocumentRequestForm({ email, initialDocument }: { email: string;
     }
   }
 
-  if (loading) return <div className="mt-8 flex items-center justify-center gap-2 rounded-xl border bg-white py-12 text-sm text-slate-600"><LoaderCircle className="animate-spin" size={18} /> Preparing your secure request…</div>;
+  if (loading) return <div className="mt-8 flex items-center justify-center gap-2 rounded-xl border bg-white py-12 text-sm text-slate-600"><LoaderCircle className="animate-spin" size={18} /> {t("Preparing your secure request…")}</div>;
 
   if (referenceNo) {
     return (
       <Card className="mt-8 border-emerald-200 shadow-sm">
         <CardContent className="p-7 text-center sm:p-10">
           <span className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-100 text-emerald-800"><CheckCircle2 size={26} /></span>
-          <h2 className="mt-4 text-xl font-bold text-slate-950">Request submitted</h2>
-          <p className="mt-2 text-sm text-slate-600">{message}</p>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">Your tracking reference</p>
+          <h2 className="mt-4 text-xl font-bold text-slate-950">{t("Request submitted")}</h2>
+          <p className="mt-2 text-sm text-slate-600">{t(message)}</p>
+          <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-500">{t("Your tracking reference")}</p>
           <p className="mt-1 font-mono text-2xl font-bold tracking-wider text-primary">{referenceNo}</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button asChild><Link href={`/track?reference=${encodeURIComponent(referenceNo)}`}>Track this request</Link></Button>
-            <Button variant="outline" asChild><Link href="/dashboard">Go to dashboard</Link></Button>
+            <Button asChild><Link href={`/track?reference=${encodeURIComponent(referenceNo)}`}>{t("Track this request")}</Link></Button>
+            <Button variant="outline" asChild><Link href="/dashboard">{t("Go to dashboard")}</Link></Button>
           </div>
         </CardContent>
       </Card>
@@ -116,19 +118,19 @@ export function DocumentRequestForm({ email, initialDocument }: { email: string;
 
   return (
     <form onSubmit={submit} className="mt-8 space-y-5">
-      {message && <p role="status" className={`rounded-xl border px-4 py-3 text-sm ${error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{message}</p>}
+      {message && <p role="status" className={`rounded-xl border px-4 py-3 text-sm ${error ? "border-rose-200 bg-rose-50 text-rose-800" : "border-emerald-200 bg-emerald-50 text-emerald-800"}`}>{t(message)}</p>}
       <Card className="border-slate-200 shadow-sm">
         <CardHeader className="border-b bg-white">
-          <CardTitle className="flex items-center gap-2 text-lg"><FileText size={19} className="text-primary" /> Request details</CardTitle>
-          <p className="text-sm text-slate-500">Your account email: {email}</p>
+          <CardTitle className="flex items-center gap-2 text-lg"><FileText size={19} className="text-primary" /> {t("Request details")}</CardTitle>
+          <p className="text-sm text-slate-500">{t("Your account email")}: {email}</p>
         </CardHeader>
         <CardContent className="space-y-5 p-5 md:p-7">
-          {error && !services.length ? <p className="text-sm text-rose-700">The request form could not be loaded. Please return to the service list and retry.</p> : (
+          {error && !services.length ? <p className="text-sm text-rose-700">{t("The request form could not be loaded. Please return to the service list and retry.")}</p> : (
             <>
               <label className="block space-y-1.5">
-                <span className="text-sm font-medium text-slate-700">Document</span>
+                <span className="text-sm font-medium text-slate-700">{t("Document")}</span>
                 <select required value={serviceCode} onChange={(event) => { setServiceCode(event.target.value); setVerificationToken(""); }} className="h-11 w-full rounded-lg border border-input bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <option value="">Select a document</option>
+                  <option value="">{t("Select a document")}</option>
                   {services.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
                 </select>
               </label>
@@ -136,25 +138,25 @@ export function DocumentRequestForm({ email, initialDocument }: { email: string;
                 <div className="rounded-xl bg-slate-50 p-4">
                   <div className="flex flex-wrap justify-between gap-2 text-sm">
                     <span className="font-semibold text-slate-800">{service.category}</span>
-                    <span className="font-bold text-slate-900">{service.is_free ? "Free" : `₱${Number(service.fee_amount).toFixed(2)} per copy`}</span>
+                    <span className="font-bold text-slate-900">{service.is_free ? t("Free") : `₱${Number(service.fee_amount).toFixed(2)} ${t("per copy")}`}</span>
                   </div>
                   <ul className="mt-3 space-y-1 text-xs leading-5 text-slate-600">{service.requirements.map((item) => <li key={item}>• {item}</li>)}</ul>
                 </div>
               )}
               <label className="block space-y-1.5">
-                <span className="text-sm font-medium text-slate-700">Purpose</span>
+                <span className="text-sm font-medium text-slate-700">{t("Purpose")}</span>
                 <Input value={purpose} onChange={(event) => setPurpose(event.target.value)} minLength={3} maxLength={255} required placeholder="e.g. Local employment, school enrollment" />
               </label>
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className="block space-y-1.5">
-                  <span className="text-sm font-medium text-slate-700">Number of copies</span>
+                  <span className="text-sm font-medium text-slate-700">{t("Number of copies")}</span>
                   <Input type="number" min={1} max={20} value={copies} onChange={(event) => setCopies(Number(event.target.value))} required />
                 </label>
-                <div className="flex items-end pb-3 text-sm text-slate-600">Estimated fee: <strong className="ml-1 text-slate-950">{service ? service.is_free ? "Free" : `₱${(Number(service.fee_amount) * copies).toFixed(2)}` : "—"}</strong></div>
+                <div className="flex items-end pb-3 text-sm text-slate-600">{t("Estimated fee")}: <strong className="ml-1 text-slate-950">{service ? service.is_free ? t("Free") : `₱${(Number(service.fee_amount) * copies).toFixed(2)}` : "—"}</strong></div>
               </div>
               <label className="block space-y-1.5">
-                <span className="text-sm font-medium text-slate-700">Additional notes (optional)</span>
-                <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={1000} placeholder="Share any details that may help process your request." />
+                <span className="text-sm font-medium text-slate-700">{t("Additional notes (optional)")}</span>
+                <Textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={1000} placeholder={t("Share any details that may help process your request.")} />
               </label>
             </>
           )}
@@ -164,7 +166,7 @@ export function DocumentRequestForm({ email, initialDocument }: { email: string;
       <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
         <label className="flex items-start gap-3 text-sm leading-6 text-emerald-950">
           <input type="checkbox" checked={consent} onChange={(event) => { setConsent(event.target.checked); setVerificationToken(""); }} className="mt-1 size-4 accent-emerald-700" />
-          <span><strong>Identity check.</strong> I consent to the barangay using the ID on my resident account and a temporary live camera check to confirm this request is mine.</span>
+          <span><strong>{t("Identity check.")}</strong> {t("I consent to the barangay using the ID on my resident account and a temporary live camera check to confirm this request is mine.")}</span>
         </label>
       </div>
       {registeredId && (
@@ -179,7 +181,7 @@ export function DocumentRequestForm({ email, initialDocument }: { email: string;
       )}
       <div className="flex justify-end">
         <Button type="submit" disabled={busy || !verificationToken || !service}>
-          {busy ? <><LoaderCircle className="animate-spin" size={17} /> Submitting…</> : <><ShieldCheck size={17} /> Submit secure request</>}
+          {busy ? <><LoaderCircle className="animate-spin" size={17} /> {t("Submitting…")}</> : <><ShieldCheck size={17} /> {t("Submit secure request")}</>}
         </Button>
       </div>
     </form>

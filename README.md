@@ -21,6 +21,20 @@ For Gmail SMTP, use `smtp.gmail.com`, port `587`, and `SMTP_SECURE=false`. Set `
 
 The app recognizes `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` (server-only). It also accepts the older `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` names. Restart the local server after changing environment variables.
 
+## Vercel deployment
+
+In the Vercel project, open **Settings → Environment Variables** and add the SMTP variables below for each environment where email should work (Production, Preview, and/or Development). Redeploy after adding or changing variables:
+
+- `SMTP_HOST`
+- `SMTP_PORT`
+- `SMTP_SECURE`
+- `SMTP_USER`
+- `SMTP_PASSWORD`
+- `SMTP_FROM_NAME`
+- `SMTP_FROM_EMAIL`
+
+Keep these server-side names exactly as shown; do not use a `NEXT_PUBLIC_` prefix. If your SMTP provider supplies an API key to use for SMTP authentication, set it as `SMTP_PASSWORD`. Nodemailer reads these settings from `process.env` on the server. Also configure the required Supabase variables, `APP_SECRET`, and the identity-service variables listed in `.env.example` as applicable to your deployment.
+
 ## Staff administration portal
 
 The staff portal is available at `/admin/login`. It supports email-code and password sign-in, request review and notifications, pickup QR validation, document pricing and settings, announcements, resident account management, and Master Admin staff controls.

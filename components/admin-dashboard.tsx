@@ -13,7 +13,6 @@ import {
   FileImage,
   FileText,
   KeyRound,
-  LogOut,
   Megaphone,
   Plus,
   Search,
@@ -23,6 +22,8 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { SettingsPopover } from "@/components/settings-popover";
+import { useUiSettings } from "@/components/ui-settings-provider";
 
 type AdminRole = "admin" | "staff";
 type TabId = "requests" | "pickup" | "documents" | "announcements" | "residents" | "staff";
@@ -135,16 +136,17 @@ async function adminFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return result as T;
 }
 
-function prettyDate(value: string | null | undefined, includeTime = false) {
+function prettyDate(value: string | null | undefined, includeTime = false, locale: "en" | "fil" = "en") {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("en-PH", includeTime
+  return new Intl.DateTimeFormat(locale === "fil" ? "fil-PH" : "en-PH", includeTime
     ? { dateStyle: "medium", timeStyle: "short" }
     : { dateStyle: "medium" }).format(date);
 }
 
 function StatusBadge({ value }: { value: string }) {
+  const { t } = useUiSettings();
   const style = value === "active" || value === "ready_for_pickup" || value === "picked_up" || value === "completed"
     ? "bg-emerald-100 text-emerald-900"
     : value === "processing"
@@ -152,17 +154,18 @@ function StatusBadge({ value }: { value: string }) {
       : value === "disabled" || value === "rejected" || value === "cancelled"
         ? "bg-rose-100 text-rose-900"
         : "bg-amber-100 text-amber-900";
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${style}`}>{statusLabels[value] || value.replaceAll("_", " ")}</span>;
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${style}`}>{t(statusLabels[value] || value.replaceAll("_", " "))}</span>;
 }
 
 function Modal({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const { t } = useUiSettings();
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-5" onMouseDown={(event) => {
       if (event.target === event.currentTarget) onClose();
     }}>
       <section aria-modal="true" className={`relative my-auto max-h-[calc(100dvh-24px)] w-full overflow-y-auto rounded-lg bg-white p-5 shadow-2xl sm:p-7 ${wide ? "max-w-3xl" : "max-w-[650px]"}`} role="dialog">
-        <button aria-label="Close dialog" className="absolute right-4 top-4 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800" onClick={onClose} type="button"><X size={20} /></button>
-        <h2 className="mb-5 pr-8 text-lg font-bold text-[#1a2530]">{title}</h2>
+        <button aria-label={t("Close dialog")} className="absolute right-4 top-4 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800" onClick={onClose} type="button"><X size={20} /></button>
+        <h2 className="mb-5 pr-8 text-lg font-bold text-[#1a2530]">{t(title)}</h2>
         {children}
       </section>
     </div>
@@ -170,7 +173,10 @@ function Modal({ title, onClose, children, wide = false }: { title: string; onCl
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <label className="block space-y-1.5 text-sm font-semibold text-slate-700"><span>{label}</span>{children}</label>;
+  const { t } = useUiSettings();
+  const required = label.endsWith(" *");
+  const visibleLabel = required ? label.slice(0, -2) : label;
+  return <label className="block space-y-1.5 text-sm font-semibold text-slate-700"><span>{t(visibleLabel)}{required ? " *" : ""}</span>{children}</label>;
 }
 
 const inputClass = "min-h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 outline-none transition focus:border-[#555] focus:ring-2 focus:ring-slate-200";
@@ -181,6 +187,7 @@ const actionClass = "mb-1 mr-1 inline-flex min-h-8 items-center gap-1 rounded bo
 
 export function AdminDashboard({ fullName, role, email }: { fullName: string; role: AdminRole; email: string }) {
   const router = useRouter();
+  const { t, locale } = useUiSettings();
   const [activeTab, setActiveTab] = useState<TabId>("requests");
   const [message, setMessage] = useState<BannerMessage | null>(null);
   const [busy, setBusy] = useState(false);
@@ -286,6 +293,7 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
     } catch (error) {
       showError(error);
       setBusy(false);
+      throw error;
     }
   }
 
@@ -653,23 +661,23 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
       <header className="flex flex-wrap items-center justify-between gap-3 bg-[#1a2530] px-4 py-4 text-white shadow-md sm:px-7">
         <div className="flex items-center gap-3 text-lg font-bold sm:text-xl">
           <span className="grid size-10 place-items-center rounded-lg bg-white/10"><Shield size={22} /></span>
-          <span>Smart Barangay <span className="hidden font-normal text-slate-300 sm:inline">- Staff Administration</span></span>
+          <span>{t("Smart Barangay")} <span className="hidden font-normal text-slate-300 sm:inline">- {t("Staff Administration")}</span></span>
         </div>
         <div className="flex w-full items-center justify-between gap-3 text-sm sm:w-auto">
-          <span className="text-slate-200">Logged in as: <strong className="text-white">{fullName}</strong> <span className="text-slate-300">({role === "admin" ? "Admin" : "Staff"})</span></span>
-          <button className="inline-flex items-center gap-1.5 rounded-md border border-rose-400 px-3 py-2 text-xs font-bold text-rose-200 transition hover:bg-rose-600 hover:text-white" disabled={busy} onClick={logout} type="button"><LogOut size={15} /> Logout</button>
+          <span className="text-slate-200">{t("Logged in as")}: <strong className="text-white">{fullName}</strong> <span className="text-slate-300">({t(role === "admin" ? "Admin" : "Staff")})</span></span>
+          <SettingsPopover logoutEndpoint="/api/admin/auth/logout" logoutRedirect="/admin/login" onLogout={logout} />
         </div>
       </header>
 
       <main className="mx-auto my-5 w-full max-w-[1280px] px-3 sm:my-8 sm:px-5">
         <section className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
-          <StatCard label="Total Requests" value={stats.total_requests} />
-          <StatCard label="Pending Verification" value={stats.pending_requests} />
-          <StatCard label="Ready / Picked Up" value={stats.completed_requests} color="green" />
-          <StatCard label="Registered Residents" value={stats.total_users} color="blue" />
+          <StatCard label={t("Total Requests")} value={stats.total_requests} />
+          <StatCard label={t("Pending Verification")} value={stats.pending_requests} />
+          <StatCard label={t("Ready / Picked Up")} value={stats.completed_requests} color="green" />
+          <StatCard label={t("Registered Residents")} value={stats.total_users} color="blue" />
         </section>
 
-        <nav aria-label="Staff administration sections" className="mb-5 flex gap-1 overflow-x-auto border-b-2 border-slate-200">
+        <nav aria-label={t("Staff administration sections")} className="mb-5 flex gap-1 overflow-x-auto border-b-2 border-slate-200">
           {currentTabs.map(({ id, label, icon: Icon }) => (
             <button
               aria-current={activeTab === id ? "page" : undefined}
@@ -678,15 +686,15 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
               onClick={() => changeTab(id)}
               type="button"
             >
-              <Icon size={16} /> {label}
+              <Icon size={16} /> {t(label)}
             </button>
           ))}
         </nav>
 
         {message && (
           <div className={`mb-4 flex items-start justify-between gap-4 rounded-md border px-4 py-3 text-sm ${message.tone === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-900"}`} role="status">
-            <span className="flex items-start gap-2">{message.tone === "success" ? <Check className="mt-0.5 shrink-0" size={16} /> : <CircleAlert className="mt-0.5 shrink-0" size={16} />}{message.text}</span>
-            <button aria-label="Dismiss message" onClick={() => setMessage(null)} type="button"><X size={16} /></button>
+            <span className="flex items-start gap-2">{message.tone === "success" ? <Check className="mt-0.5 shrink-0" size={16} /> : <CircleAlert className="mt-0.5 shrink-0" size={16} />}{t(message.text)}</span>
+            <button aria-label={t("Dismiss message")} onClick={() => setMessage(null)} type="button"><X size={16} /></button>
           </div>
         )}
 
@@ -698,29 +706,29 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
                   ["all", "All Requests"], ["pending", "Pending"], ["processing", "Processing"],
                   ["ready_for_pickup", "Ready for Pickup"], ["picked_up", "Picked Up"], ["rejected", "Declined"],
                 ].map(([value, label]) => (
-                  <button className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${requestFilter === value ? "border-[#1a2530] bg-[#1a2530] text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`} key={value} onClick={() => setRequestFilter(value)} type="button">{label}</button>
+                  <button className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${requestFilter === value ? "border-[#1a2530] bg-[#1a2530] text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`} key={value} onClick={() => setRequestFilter(value)} type="button">{t(label)}</button>
                 ))}
               </div>
               <label className="relative block w-full sm:w-72">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-                <input className={`${inputClass} pl-9`} onChange={(event) => setRequestSearch(event.target.value)} placeholder="Search Tracking ID, resident, document..." value={requestSearch} />
+                <input className={`${inputClass} pl-9`} onChange={(event) => setRequestSearch(event.target.value)} placeholder={t("Search Tracking ID, resident, document...")} value={requestSearch} />
               </label>
             </div>
             <div className="overflow-x-auto">
               <table className={tableClass}>
-                <thead><tr>{["Tracking ID", "Applicant", "Document Requested", "Date Filed", "Fee", "Status", "Action"].map((item) => <th className={thClass} key={item}>{item}</th>)}</tr></thead>
+                <thead><tr>{["Tracking ID", "Applicant", "Document Requested", "Date Filed", "Fee", "Status", "Action"].map((item) => <th className={thClass} key={item}>{t(item)}</th>)}</tr></thead>
                 <tbody>
                   {requests.length ? requests.map((item) => (
                     <tr key={item.id}>
                       <td className={`${tdClass} font-bold text-[#555]`}>{item.reference_no}</td>
                       <td className={tdClass}><strong className="text-slate-900">{item.resident_name}</strong><span className="mt-1 block text-xs text-slate-500">{item.resident_email}</span>{item.resident_phone && <span className="block text-xs text-slate-500">{item.resident_phone}</span>}</td>
-                      <td className={tdClass}><strong className="text-slate-900">{item.doc_name}</strong><span className="mt-1 block max-w-56 text-xs text-slate-500">Purpose: {item.purpose}</span></td>
-                      <td className={tdClass}>{prettyDate(item.created_at, true)}</td>
+                      <td className={tdClass}><strong className="text-slate-900">{item.doc_name}</strong><span className="mt-1 block max-w-56 text-xs text-slate-500">{t("Purpose")}: {item.purpose}</span></td>
+                      <td className={tdClass}>{prettyDate(item.created_at, true, locale)}</td>
                       <td className={tdClass}>₱{Number(item.fee_amount).toFixed(2)}</td>
                       <td className={tdClass}><StatusBadge value={item.status} /></td>
-                      <td className={tdClass}>{item.status === "picked_up" ? <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800"><BadgeCheck size={15} /> Validated by QR</span> : <button className={`${actionClass} border-emerald-200 text-emerald-800`} onClick={() => openRequest(item)} type="button">Review & Process</button>}</td>
+                      <td className={tdClass}>{item.status === "picked_up" ? <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800"><BadgeCheck size={15} /> {t("Validated by QR")}</span> : <button className={`${actionClass} border-emerald-200 text-emerald-800`} onClick={() => openRequest(item)} type="button">{t("Review & Process")}</button>}</td>
                     </tr>
-                  )) : <EmptyRow colSpan={7} text="No document requests found." />}
+                  )) : <EmptyRow colSpan={7} text={t("No document requests found.")} />}
                 </tbody>
               </table>
             </div>
@@ -730,26 +738,26 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
         {activeTab === "pickup" && (
           <Panel>
             <div className="mx-auto max-w-3xl text-center">
-              <h2 className="text-lg font-bold text-[#1a2530]">Validate Document Pickup</h2>
-              <p className="mt-1.5 text-sm text-slate-600">Scan the resident’s QR code or enter their Tracking ID to confirm document pickup.</p>
+              <h2 className="text-lg font-bold text-[#1a2530]">{t("Validate Document Pickup")}</h2>
+              <p className="mt-1.5 text-sm text-slate-600">{t("Scan the resident’s QR code or enter their Tracking ID to confirm document pickup.")}</p>
               <div className="my-5 flex flex-wrap justify-center gap-2">
-                {!cameraActive ? <button className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#555] px-4 text-sm font-bold text-white hover:bg-[#424242]" onClick={startScanner} type="button"><Camera size={17} /> Scan with Camera</button> : <button className="inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700" onClick={() => void stopScanner()} type="button">Stop Camera</button>}
+                {!cameraActive ? <button className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#555] px-4 text-sm font-bold text-white hover:bg-[#424242]" onClick={startScanner} type="button"><Camera size={17} /> {t("Scan with Camera")}</button> : <button className="inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700" onClick={() => void stopScanner()} type="button">{t("Stop Camera")}</button>}
                 <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                  <FileImage size={17} /> Choose QR Image
+                  <FileImage size={17} /> {t("Choose QR Image")}
                   <input accept="image/*" className="sr-only" onChange={(event) => { void scanQrImage(event.target.files?.[0]); event.currentTarget.value = ""; }} type="file" />
                 </label>
               </div>
               <div className={`mx-auto mb-4 max-w-xl rounded-md border border-slate-200 bg-slate-50 p-3 ${cameraActive ? "block" : "hidden"}`}>
                 <div className="mx-auto max-w-md overflow-hidden rounded-md" id="admin-pickup-reader" style={{ transform: cameraOrientation === "mirrored" ? "scaleX(-1)" : undefined }} />
                 <div className="mt-3 flex items-center justify-center gap-2 text-xs text-slate-600">
-                  <span>Camera view:</span>
-                  {(["normal", "mirrored"] as const).map((mode) => <button className={`rounded border px-2.5 py-1.5 capitalize ${cameraOrientation === mode ? "border-[#555] bg-[#555] text-white" : "border-slate-300 bg-white"}`} key={mode} onClick={() => setCameraOrientation(mode)} type="button">{mode}</button>)}
+                  <span>{t("Camera view")}:</span>
+                  {(["normal", "mirrored"] as const).map((mode) => <button className={`rounded border px-2.5 py-1.5 capitalize ${cameraOrientation === mode ? "border-[#555] bg-[#555] text-white" : "border-slate-300 bg-white"}`} key={mode} onClick={() => setCameraOrientation(mode)} type="button">{t(mode)}</button>)}
                 </div>
               </div>
-              {pickupMessage && <div className={`mb-4 rounded-md border px-3 py-2.5 text-left text-sm ${pickupMessage.tone === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-900"}`} role="status">{pickupMessage.text}</div>}
+              {pickupMessage && <div className={`mb-4 rounded-md border px-3 py-2.5 text-left text-sm ${pickupMessage.tone === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-900"}`} role="status">{t(pickupMessage.text)}</div>}
               <form className="mx-auto flex max-w-2xl flex-col gap-2 sm:flex-row" onSubmit={(event) => { event.preventDefault(); void validatePickup(pickupValue); }}>
-                <input autoComplete="off" className={inputClass} onChange={(event) => setPickupValue(event.target.value)} placeholder="Enter Tracking ID or paste pickup QR value" value={pickupValue} />
-                <button className="min-h-10 shrink-0 rounded-md bg-[#555] px-4 text-sm font-bold text-white hover:bg-[#424242]" type="submit">Validate Pickup</button>
+                <input autoComplete="off" className={inputClass} onChange={(event) => setPickupValue(event.target.value)} placeholder={t("Enter Tracking ID or paste pickup QR value")} value={pickupValue} />
+                <button className="min-h-10 shrink-0 rounded-md bg-[#555] px-4 text-sm font-bold text-white hover:bg-[#424242]" type="submit">{t("Validate Pickup")}</button>
               </form>
             </div>
           </Panel>
@@ -757,11 +765,11 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
 
         {activeTab === "documents" && (
           <Panel>
-            <h2 className="mb-1 text-lg font-bold text-[#1a2530]">Manage Document Types, Fees & Processing Times</h2>
-            <p className="mb-5 text-sm text-slate-600">Changes to pricing and availability appear on the resident document request form.</p>
+            <h2 className="mb-1 text-lg font-bold text-[#1a2530]">{t("Manage Document Types, Fees & Processing Times")}</h2>
+            <p className="mb-5 text-sm text-slate-600">{t("Changes to pricing and availability appear on the resident document request form.")}</p>
             <div className="overflow-x-auto">
               <table className={tableClass}>
-                <thead><tr>{["Code", "Document Name", "Fee / Price", "Processing Time", "Validity", "Status", "Action"].map((item) => <th className={thClass} key={item}>{item}</th>)}</tr></thead>
+                <thead><tr>{["Code", "Document Name", "Fee / Price", "Processing Time", "Validity", "Status", "Action"].map((item) => <th className={thClass} key={item}>{t(item)}</th>)}</tr></thead>
                 <tbody>{documents.length ? documents.map((item) => (
                   <tr key={item.id}>
                     <td className={tdClass}><code className="text-xs">{item.code}</code></td>
@@ -770,9 +778,9 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
                     <td className={tdClass}>{item.processing_time}</td>
                     <td className={tdClass}>{item.validity}</td>
                     <td className={tdClass}><StatusBadge value={item.status} /></td>
-                    <td className={tdClass}><button className={actionClass} onClick={() => openDocument(item)} type="button">Edit Price & Time</button></td>
+                    <td className={tdClass}><button className={actionClass} onClick={() => openDocument(item)} type="button">{t("Edit Price & Time")}</button></td>
                   </tr>
-                )) : <EmptyRow colSpan={7} text="No document types were found." />}</tbody>
+                )) : <EmptyRow colSpan={7} text={t("No document types were found.")} />}</tbody>
               </table>
             </div>
           </Panel>
@@ -781,22 +789,22 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
         {activeTab === "announcements" && (
           <Panel>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-              <div><h2 className="text-lg font-bold text-[#1a2530]">Barangay Announcements</h2><p className="mt-1 text-sm text-slate-500">Manage the official notices shown on the resident portal.</p></div>
-              <button className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#1a2530] px-4 text-sm font-bold text-white hover:bg-slate-700" onClick={() => openAnnouncement()} type="button"><Plus size={16} /> Publish Announcement</button>
+              <div><h2 className="text-lg font-bold text-[#1a2530]">{t("Barangay Announcements")}</h2><p className="mt-1 text-sm text-slate-500">{t("Manage the official notices shown on the resident portal.")}</p></div>
+              <button className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#1a2530] px-4 text-sm font-bold text-white hover:bg-slate-700" onClick={() => openAnnouncement()} type="button"><Plus size={16} /> {t("Publish Announcement")}</button>
             </div>
             <div className="overflow-x-auto">
               <table className={tableClass}>
-                <thead><tr>{["ID", "Title", "Published By", "Created Date", "Updated Date", "Actions"].map((item) => <th className={thClass} key={item}>{item}</th>)}</tr></thead>
+                <thead><tr>{["ID", "Title", "Published By", "Created Date", "Updated Date", "Actions"].map((item) => <th className={thClass} key={item}>{t(item)}</th>)}</tr></thead>
                 <tbody>{announcements.length ? announcements.map((item) => (
                   <tr key={item.id}>
                     <td className={tdClass}>#{item.id}</td>
                     <td className={tdClass}><strong className="text-slate-900">{item.title}</strong><span className="mt-1 block text-xs capitalize text-slate-500">{item.category}</span></td>
                     <td className={tdClass}>{item.created_by_name}</td>
-                    <td className={tdClass}>{prettyDate(item.created_at, true)}</td>
-                    <td className={tdClass}>{prettyDate(item.updated_at, true)}</td>
-                    <td className={tdClass}><button className={actionClass} onClick={() => openAnnouncement(item)} type="button">Edit</button><button className={`${actionClass} border-rose-200 text-rose-700`} onClick={() => void deleteAnnouncement(item)} type="button"><Trash2 size={13} /> Delete</button></td>
+                    <td className={tdClass}>{prettyDate(item.created_at, true, locale)}</td>
+                    <td className={tdClass}>{prettyDate(item.updated_at, true, locale)}</td>
+                    <td className={tdClass}><button className={actionClass} onClick={() => openAnnouncement(item)} type="button">{t("Edit")}</button><button className={`${actionClass} border-rose-200 text-rose-700`} onClick={() => void deleteAnnouncement(item)} type="button"><Trash2 size={13} /> {t("Delete")}</button></td>
                   </tr>
-                )) : <EmptyRow colSpan={6} text="No announcements published yet." />}</tbody>
+                )) : <EmptyRow colSpan={6} text={t("No announcements published yet.")} />}</tbody>
               </table>
             </div>
           </Panel>
@@ -805,32 +813,32 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
         {activeTab === "residents" && (
           <Panel>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div><h2 className="text-lg font-bold text-[#1a2530]">Registered Resident Accounts</h2><p className="mt-1 text-sm text-slate-500">Review profiles, account status, and submitted ID images.</p></div>
-              <label className="relative block w-full sm:w-72"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} /><input className={`${inputClass} pl-9`} onChange={(event) => searchResidents(event.target.value)} placeholder="Search name, email, phone..." value={residentSearch} /></label>
+              <div><h2 className="text-lg font-bold text-[#1a2530]">{t("Registered Resident Accounts")}</h2><p className="mt-1 text-sm text-slate-500">{t("Review profiles, account status, and submitted ID images.")}</p></div>
+              <label className="relative block w-full sm:w-72"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} /><input className={`${inputClass} pl-9`} onChange={(event) => searchResidents(event.target.value)} placeholder={t("Search name, email, phone...")} value={residentSearch} /></label>
             </div>
             <div className="overflow-x-auto">
               <table className={tableClass}>
-                <thead><tr>{["Resident", "Email / Phone", "Address", "Status", "Profile / ID Images", "Actions"].map((item) => <th className={thClass} key={item}>{item}</th>)}</tr></thead>
+                <thead><tr>{["Resident", "Email / Phone", "Address", "Status", "Profile / ID Images", "Actions"].map((item) => <th className={thClass} key={item}>{t(item)}</th>)}</tr></thead>
                 <tbody>{residents.length ? residents.map((resident) => (
                   <tr key={resident.id}>
                     <td className={tdClass}><strong className="text-slate-900">{resident.full_name}</strong><span className="mt-1 block text-xs text-slate-500"># {resident.id.slice(0, 8)}</span></td>
-                    <td className={tdClass}>{resident.email}<span className="mt-1 block text-xs text-slate-500">{resident.mobile_phone || "No phone"}</span></td>
-                    <td className={tdClass}>{resident.address || "N/A"}</td>
+                    <td className={tdClass}>{resident.email}<span className="mt-1 block text-xs text-slate-500">{resident.mobile_phone || t("No phone")}</span></td>
+                    <td className={tdClass}>{resident.address || t("N/A")}</td>
                     <td className={tdClass}><StatusBadge value={resident.status} /></td>
                     <td className={tdClass}>
                       <div className="flex items-start gap-2">
-                        {resident.profile_pic_url && <a href={resident.profile_pic_url} rel="noreferrer" target="_blank"><Image alt="Resident profile photo" className="size-12 rounded-full border border-slate-200 object-cover" height={48} src={resident.profile_pic_url} unoptimized width={48} /></a>}
-                        {resident.valid_id_front_url ? <a href={resident.valid_id_front_url} rel="noreferrer" target="_blank"><Image alt="Resident ID front" className="h-12 w-[68px] rounded border border-slate-200 object-cover" height={48} src={resident.valid_id_front_url} unoptimized width={68} /></a> : <span className="grid h-12 w-[68px] place-items-center rounded border border-dashed border-slate-300 text-[10px] text-slate-400">Front unavailable</span>}
-                        {resident.valid_id_back_url ? <a href={resident.valid_id_back_url} rel="noreferrer" target="_blank"><Image alt="Resident ID back" className="h-12 w-[68px] rounded border border-slate-200 object-cover" height={48} src={resident.valid_id_back_url} unoptimized width={68} /></a> : <span className="grid h-12 w-[68px] place-items-center rounded border border-dashed border-slate-300 text-[10px] text-slate-400">Back unavailable</span>}
+                        {resident.profile_pic_url && <a href={resident.profile_pic_url} rel="noreferrer" target="_blank"><Image alt={t("Resident profile photo")} className="size-12 rounded-full border border-slate-200 object-cover" height={48} src={resident.profile_pic_url} unoptimized width={48} /></a>}
+                        {resident.valid_id_front_url ? <a href={resident.valid_id_front_url} rel="noreferrer" target="_blank"><Image alt={t("Resident ID front")} className="h-12 w-[68px] rounded border border-slate-200 object-cover" height={48} src={resident.valid_id_front_url} unoptimized width={68} /></a> : <span className="grid h-12 w-[68px] place-items-center rounded border border-dashed border-slate-300 text-[10px] text-slate-400">{t("Front unavailable")}</span>}
+                        {resident.valid_id_back_url ? <a href={resident.valid_id_back_url} rel="noreferrer" target="_blank"><Image alt={t("Resident ID back")} className="h-12 w-[68px] rounded border border-slate-200 object-cover" height={48} src={resident.valid_id_back_url} unoptimized width={68} /></a> : <span className="grid h-12 w-[68px] place-items-center rounded border border-dashed border-slate-300 text-[10px] text-slate-400">{t("Back unavailable")}</span>}
                       </div>
                     </td>
                     <td className={tdClass}>
-                      <button className={actionClass} onClick={() => { setResidentDraft({ ...resident }); setResidentPassword(""); }} type="button">Edit Info</button>
-                      <button className={`${actionClass} ${resident.status === "active" ? "" : "border-emerald-200 text-emerald-800"}`} onClick={() => void changeResidentStatus(resident, resident.status === "active" ? "disabled" : "active")} type="button">{resident.status === "active" ? "Disable" : "Enable"}</button>
-                      <button className={`${actionClass} border-rose-200 text-rose-700`} onClick={() => void deleteResident(resident)} type="button"><Trash2 size={13} /> Delete</button>
+                      <button className={actionClass} onClick={() => { setResidentDraft({ ...resident }); setResidentPassword(""); }} type="button">{t("Edit Info")}</button>
+                      <button className={`${actionClass} ${resident.status === "active" ? "" : "border-emerald-200 text-emerald-800"}`} onClick={() => void changeResidentStatus(resident, resident.status === "active" ? "disabled" : "active")} type="button">{t(resident.status === "active" ? "Disable" : "Enable")}</button>
+                      <button className={`${actionClass} border-rose-200 text-rose-700`} onClick={() => void deleteResident(resident)} type="button"><Trash2 size={13} /> {t("Delete")}</button>
                     </td>
                   </tr>
-                )) : <EmptyRow colSpan={6} text="No registered resident accounts found." />}</tbody>
+                )) : <EmptyRow colSpan={6} text={t("No registered resident accounts found.")} />}</tbody>
               </table>
             </div>
           </Panel>
@@ -839,29 +847,29 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
         {activeTab === "staff" && role === "admin" && (
           <Panel>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div><h2 className="text-lg font-bold text-[#1a2530]">Registered Admin & Staff Accounts</h2><p className="mt-1 text-sm text-slate-500">Only Master Administrators can manage staff accounts.</p></div>
+              <div><h2 className="text-lg font-bold text-[#1a2530]">{t("Registered Admin & Staff Accounts")}</h2><p className="mt-1 text-sm text-slate-500">{t("Only Master Administrators can manage staff accounts.")}</p></div>
               <div className="flex flex-wrap gap-2">
-                <button className={actionClass} onClick={() => { setNewMasterEmail(email); setEmailDialog(true); }} type="button">Change Master Admin Email</button>
-                <button className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-[#555] px-3 py-2 text-xs font-bold text-white hover:bg-[#424242]" onClick={() => { setStaffDraft({ fullName: "", email: "", password: "", role: "staff" }); setStaffDialog(true); }} type="button"><Plus size={14} /> Register New Admin / Staff</button>
+                <button className={actionClass} onClick={() => { setNewMasterEmail(email); setEmailDialog(true); }} type="button">{t("Change Master Admin Email")}</button>
+                <button className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-[#555] px-3 py-2 text-xs font-bold text-white hover:bg-[#424242]" onClick={() => { setStaffDraft({ fullName: "", email: "", password: "", role: "staff" }); setStaffDialog(true); }} type="button"><Plus size={14} /> {t("Register New Admin / Staff")}</button>
               </div>
             </div>
             <div className="overflow-x-auto">
               <table className={tableClass}>
-                <thead><tr>{["Full Name", "Email", "Role", "Status", "Last Login", "Actions"].map((item) => <th className={thClass} key={item}>{item}</th>)}</tr></thead>
+                <thead><tr>{["Full Name", "Email", "Role", "Status", "Last Login", "Actions"].map((item) => <th className={thClass} key={item}>{t(item)}</th>)}</tr></thead>
                 <tbody>{staff.length ? staff.map((account) => (
                   <tr key={account.id}>
                     <td className={`${tdClass} font-semibold text-slate-900`}>{account.full_name}</td>
-                    <td className={tdClass}>{account.email || "Email unavailable"}</td>
-                    <td className={tdClass}><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase text-white ${account.role === "admin" ? "bg-blue-700" : "bg-slate-700"}`}>{account.role === "admin" ? "Admin" : "Staff"}</span></td>
+                    <td className={tdClass}>{account.email || t("Email unavailable")}</td>
+                    <td className={tdClass}><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase text-white ${account.role === "admin" ? "bg-blue-700" : "bg-slate-700"}`}>{t(account.role === "admin" ? "Admin" : "Staff")}</span></td>
                     <td className={tdClass}><StatusBadge value={account.status} /></td>
-                    <td className={tdClass}>{prettyDate(account.last_login, true)}</td>
+                    <td className={tdClass}>{prettyDate(account.last_login, true, locale)}</td>
                     <td className={tdClass}>{account.role === "staff" ? <>
-                      <button className={actionClass} onClick={() => { setPasswordTarget(account); setStaffPassword(""); }} type="button"><KeyRound size={13} /> Change Password</button>
-                      <button className={`${actionClass} ${account.status === "disabled" ? "border-emerald-200 text-emerald-800" : ""}`} onClick={() => void changeStaffStatus(account, account.status === "active" ? "disabled" : "active")} type="button">{account.status === "active" ? "Disable" : "Enable"}</button>
-                      <button className={`${actionClass} border-rose-200 text-rose-700`} onClick={() => void deleteStaff(account)} type="button"><Trash2 size={13} /> Delete</button>
-                    </> : <span className="text-xs text-slate-500">Master Admin account</span>}</td>
+                      <button className={actionClass} onClick={() => { setPasswordTarget(account); setStaffPassword(""); }} type="button"><KeyRound size={13} /> {t("Change Password")}</button>
+                      <button className={`${actionClass} ${account.status === "disabled" ? "border-emerald-200 text-emerald-800" : ""}`} onClick={() => void changeStaffStatus(account, account.status === "active" ? "disabled" : "active")} type="button">{t(account.status === "active" ? "Disable" : "Enable")}</button>
+                      <button className={`${actionClass} border-rose-200 text-rose-700`} onClick={() => void deleteStaff(account)} type="button"><Trash2 size={13} /> {t("Delete")}</button>
+                    </> : <span className="text-xs text-slate-500">{t("Master Admin account")}</span>}</td>
                   </tr>
-                )) : <EmptyRow colSpan={6} text="No admin or staff accounts found." />}</tbody>
+                )) : <EmptyRow colSpan={6} text={t("No admin or staff accounts found.")} />}</tbody>
               </table>
             </div>
           </Panel>
@@ -871,21 +879,21 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
       {requestDraft && (
         <Modal onClose={() => setRequestDraft(null)} title="Handle Request & Send Notification">
           <div className="mb-5 space-y-2 rounded-md bg-slate-50 p-4 text-sm text-slate-700">
-            <p><strong>Tracking ID:</strong> <span className="font-bold text-[#555]">{requestDraft.reference_no}</span></p>
-            <p><strong>Applicant:</strong> {requestDraft.resident_name} ({requestDraft.resident_email}) {requestDraft.resident_phone && `| ${requestDraft.resident_phone}`}</p>
-            <p><strong>Document:</strong> {requestDraft.doc_name} ({requestDraft.copies} copy/ies) - ₱{Number(requestDraft.fee_amount).toFixed(2)}</p>
-            <p><strong>Purpose:</strong> {requestDraft.purpose}</p>
-            <p><strong>Additional Notes:</strong> <span className="whitespace-pre-wrap">{requestDraft.notes || "None provided"}</span></p>
-            {requestDraft.attachment_url && <p><strong>Attachment:</strong> <a className="font-semibold text-blue-700 underline" href={requestDraft.attachment_url} rel="noreferrer" target="_blank">View uploaded document</a></p>}
+            <p><strong>{t("Tracking ID")}:</strong> <span className="font-bold text-[#555]">{requestDraft.reference_no}</span></p>
+            <p><strong>{t("Applicant")}:</strong> {requestDraft.resident_name} ({requestDraft.resident_email}) {requestDraft.resident_phone && `| ${requestDraft.resident_phone}`}</p>
+            <p><strong>{t("Document")}:</strong> {requestDraft.doc_name} ({requestDraft.copies} {t("copy/ies")}) - ₱{Number(requestDraft.fee_amount).toFixed(2)}</p>
+            <p><strong>{t("Purpose")}:</strong> {requestDraft.purpose}</p>
+            <p><strong>{t("Additional Notes")}:</strong> <span className="whitespace-pre-wrap">{requestDraft.notes || t("None provided")}</span></p>
+            {requestDraft.attachment_url && <p><strong>{t("Attachment")}:</strong> <a className="font-semibold text-blue-700 underline" href={requestDraft.attachment_url} rel="noreferrer" target="_blank">{t("View uploaded document")}</a></p>}
           </div>
           <form className="space-y-4" onSubmit={saveRequest}>
-            <Field label="Update Request Status *"><select className={inputClass} onChange={(event) => setRequestStatus(event.target.value)} value={requestStatus}><option value="pending">Pending Verification</option><option value="processing">Processing (Accepted)</option><option value="ready_for_pickup">Ready for Pickup</option><option value="rejected">Decline / Reject Request</option></select></Field>
+            <Field label="Update Request Status *"><select className={inputClass} onChange={(event) => setRequestStatus(event.target.value)} value={requestStatus}><option value="pending">{t("Pending Verification")}</option><option value="processing">{t("Processing (Accepted)")}</option><option value="ready_for_pickup">{t("Ready for Pickup")}</option><option value="rejected">{t("Decline / Reject Request")}</option></select></Field>
             <Field label="Target Pickup Date"><input className={inputClass} onChange={(event) => setPickupDate(event.target.value)} type="date" value={pickupDate} /></Field>
-            <Field label="Staff Remarks / Instructions"><textarea className={`${inputClass} min-h-20 resize-y`} onChange={(event) => setRemarks(event.target.value)} placeholder="Please bring 1 valid ID upon pickup." value={remarks} /></Field>
-            {(requestStatus === "rejected" || requestStatus === "cancelled") && <Field label="Reason for Declining (emailed to resident) *"><textarea className={`${inputClass} min-h-20 resize-y border-rose-200`} onChange={(event) => setDeclineReason(event.target.value)} required placeholder="Explain what needs to be corrected." value={declineReason} /></Field>}
+            <Field label="Staff Remarks / Instructions"><textarea className={`${inputClass} min-h-20 resize-y`} onChange={(event) => setRemarks(event.target.value)} placeholder={t("Please bring 1 valid ID upon pickup.")} value={remarks} /></Field>
+            {(requestStatus === "rejected" || requestStatus === "cancelled") && <Field label="Reason for Declining (emailed to resident) *"><textarea className={`${inputClass} min-h-20 resize-y border-rose-200`} onChange={(event) => setDeclineReason(event.target.value)} required placeholder={t("Explain what needs to be corrected.")} value={declineReason} /></Field>}
             <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row">
-              <button className="min-h-10 flex-1 rounded-md border border-slate-300 px-4 text-sm font-semibold" onClick={() => setRequestDraft(null)} type="button">Cancel</button>
-              <button className="min-h-10 flex-[2] rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? "Saving..." : "Save & Send Email Notification"}</button>
+              <button className="min-h-10 flex-1 rounded-md border border-slate-300 px-4 text-sm font-semibold" onClick={() => setRequestDraft(null)} type="button">{t("Cancel")}</button>
+              <button className="min-h-10 flex-[2] rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? t("Saving...") : t("Save & Send Email Notification")}</button>
             </div>
           </form>
         </Modal>
@@ -902,24 +910,24 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
             <Field label="Validity Period"><input className={inputClass} onChange={(event) => setDocumentDraft({ ...documentDraft, validity: event.target.value })} value={documentDraft.validity} /></Field>
             <Field label="Requirements Checklist (one per line)"><textarea className={`${inputClass} min-h-24 resize-y`} onChange={(event) => setRequirementsText(event.target.value)} value={requirementsText} /></Field>
             <Field label="Description"><textarea className={`${inputClass} min-h-20 resize-y`} onChange={(event) => setDocumentDraft({ ...documentDraft, description: event.target.value })} value={documentDraft.description} /></Field>
-            <Field label="Document Availability"><select className={inputClass} onChange={(event) => setDocumentDraft({ ...documentDraft, status: event.target.value as DocumentType["status"] })} value={documentDraft.status}><option value="active">Active (Available on portal)</option><option value="inactive">Disabled (Hidden from portal)</option></select></Field>
-            <button className="min-h-11 w-full rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? "Saving..." : "Save Document Settings"}</button>
+            <Field label="Document Availability"><select className={inputClass} onChange={(event) => setDocumentDraft({ ...documentDraft, status: event.target.value as DocumentType["status"] })} value={documentDraft.status}><option value="active">{t("Active (Available on portal)")}</option><option value="inactive">{t("Disabled (Hidden from portal)")}</option></select></Field>
+            <button className="min-h-11 w-full rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? t("Saving...") : t("Save Document Settings")}</button>
           </form>
         </Modal>
       )}
 
       {announcementDraft && (
         <Modal onClose={() => setAnnouncementDraft(null)} title={announcementDraft.id ? "Edit Announcement" : "Publish New Announcement"} wide>
-          <p className="mb-4 text-sm text-slate-500">This announcement appears in Official Barangay Announcements on the resident portal.</p>
+          <p className="mb-4 text-sm text-slate-500">{t("This announcement appears in Official Barangay Announcements on the resident portal.")}</p>
           <form className="space-y-4" onSubmit={saveAnnouncement}>
             <Field label="Announcement Title *"><input className={inputClass} maxLength={255} onChange={(event) => setAnnouncementDraft({ ...announcementDraft, title: event.target.value })} required value={announcementDraft.title} /></Field>
             <Field label="Announcement Content *"><textarea className={`${inputClass} min-h-44 resize-y`} onChange={(event) => setAnnouncementDraft({ ...announcementDraft, content: event.target.value })} required value={announcementDraft.content} /></Field>
             <Field label="Category / Type"><select className={inputClass} onChange={(event) => setAnnouncementDraft({ ...announcementDraft, category: event.target.value })} value={announcementDraft.category}>
-              <option value="general">General Notice</option><option value="health">Health & Safety</option><option value="livelihood">Livelihood & Employment</option><option value="event">Community Event</option><option value="advisory">Advisory</option><option value="services">Document Services</option>
+              <option value="general">{t("General Notice")}</option><option value="health">{t("Health & Safety")}</option><option value="livelihood">{t("Livelihood & Employment")}</option><option value="event">{t("Community Event")}</option><option value="advisory">{t("Advisory")}</option><option value="services">{t("Document Services")}</option>
             </select></Field>
             <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row">
-              <button className="min-h-10 flex-1 rounded-md border border-slate-300 px-4 text-sm font-semibold" onClick={() => setAnnouncementDraft(null)} type="button">Cancel</button>
-              <button className="min-h-10 flex-1 rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? "Saving..." : announcementDraft.id ? "Save Changes" : "Publish Announcement"}</button>
+              <button className="min-h-10 flex-1 rounded-md border border-slate-300 px-4 text-sm font-semibold" onClick={() => setAnnouncementDraft(null)} type="button">{t("Cancel")}</button>
+              <button className="min-h-10 flex-1 rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? t("Saving...") : announcementDraft.id ? t("Save Changes") : t("Publish Announcement")}</button>
             </div>
           </form>
         </Modal>
@@ -938,24 +946,24 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
             </div>
             <Field label="Street Address"><input className={inputClass} onChange={(event) => setResidentDraft({ ...residentDraft, street_address: event.target.value })} value={residentDraft.street_address || ""} /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Employment Status *"><select className={inputClass} onChange={(event) => setResidentDraft({ ...residentDraft, employment_status: event.target.value as Resident["employment_status"] })} value={residentDraft.employment_status}><option value="unemployed">Unemployed</option><option value="student">Student</option><option value="employed">Employed</option></select></Field>
+              <Field label="Employment Status *"><select className={inputClass} onChange={(event) => setResidentDraft({ ...residentDraft, employment_status: event.target.value as Resident["employment_status"] })} value={residentDraft.employment_status}><option value="unemployed">{t("Unemployed")}</option><option value="student">{t("Student")}</option><option value="employed">{t("Employed")}</option></select></Field>
               {residentDraft.employment_status === "employed" && <Field label="Occupation *"><input className={inputClass} onChange={(event) => setResidentDraft({ ...residentDraft, occupation: event.target.value })} required value={residentDraft.occupation || ""} /></Field>}
             </div>
-            <Field label="Change Password"><input autoComplete="new-password" className={inputClass} minLength={6} onChange={(event) => setResidentPassword(event.target.value)} placeholder="Leave blank to keep current password" type="password" value={residentPassword} /></Field>
-            <button className="min-h-11 w-full rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? "Saving..." : "Save Resident Info"}</button>
+            <Field label="Change Password"><input autoComplete="new-password" className={inputClass} minLength={6} onChange={(event) => setResidentPassword(event.target.value)} placeholder={t("Leave blank to keep current password")} type="password" value={residentPassword} /></Field>
+            <button className="min-h-11 w-full rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? t("Saving...") : t("Save Resident Info")}</button>
           </form>
         </Modal>
       )}
 
       {staffDialog && activeTab === "staff" && role === "admin" && (
         <Modal onClose={() => setStaffDialog(false)} title="Register New Admin / Staff Account">
-          <p className="mb-4 text-sm text-slate-500">Create an administrative account. This form is only available to active Master Administrators.</p>
+          <p className="mb-4 text-sm text-slate-500">{t("Create an administrative account. This form is only available to active Master Administrators.")}</p>
           <form className="space-y-4" onSubmit={createStaff}>
             <Field label="Full Name *"><input className={inputClass} onChange={(event) => setStaffDraft({ ...staffDraft, fullName: event.target.value })} required value={staffDraft.fullName} /></Field>
             <Field label="Email Address (for login OTP) *"><input className={inputClass} onChange={(event) => setStaffDraft({ ...staffDraft, email: event.target.value })} required type="email" value={staffDraft.email} /></Field>
-            <Field label="Access Role *"><select className={inputClass} onChange={(event) => setStaffDraft({ ...staffDraft, role: event.target.value as AdminRole })} value={staffDraft.role}><option value="staff">Staff Officer</option><option value="admin">Master Administrator</option></select></Field>
+            <Field label="Access Role *"><select className={inputClass} onChange={(event) => setStaffDraft({ ...staffDraft, role: event.target.value as AdminRole })} value={staffDraft.role}><option value="staff">{t("Staff Officer")}</option><option value="admin">{t("Master Administrator")}</option></select></Field>
             <Field label="Account Password *"><input autoComplete="new-password" className={inputClass} minLength={8} onChange={(event) => setStaffDraft({ ...staffDraft, password: event.target.value })} required type="password" value={staffDraft.password} /></Field>
-            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row"><button className="min-h-10 flex-1 rounded-md border border-slate-300 text-sm font-semibold" onClick={() => setStaffDialog(false)} type="button">Cancel</button><button className="min-h-10 flex-1 rounded-md bg-[#555] text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? "Creating..." : "Create Admin Account"}</button></div>
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row"><button className="min-h-10 flex-1 rounded-md border border-slate-300 text-sm font-semibold" onClick={() => setStaffDialog(false)} type="button">{t("Cancel")}</button><button className="min-h-10 flex-1 rounded-md bg-[#555] text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? t("Creating...") : t("Create Admin Account")}</button></div>
           </form>
         </Modal>
       )}
@@ -963,16 +971,16 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
         <Modal onClose={() => setPasswordTarget(null)} title={`Change Password: ${passwordTarget.full_name}`}>
           <form className="space-y-4" onSubmit={saveStaffPassword}>
             <Field label="New Password *"><input autoComplete="new-password" className={inputClass} minLength={6} onChange={(event) => setStaffPassword(event.target.value)} required type="password" value={staffPassword} /></Field>
-            <button className="min-h-11 w-full rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? "Updating..." : "Update Staff Password"}</button>
+            <button className="min-h-11 w-full rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? t("Updating...") : t("Update Staff Password")}</button>
           </form>
         </Modal>
       )}
       {emailDialog && (
         <Modal onClose={() => setEmailDialog(false)} title="Change Master Admin Email">
-          <p className="mb-4 text-sm text-slate-500">The new email receives your security code on future logins.</p>
+          <p className="mb-4 text-sm text-slate-500">{t("The new email receives your security code on future logins.")}</p>
           <form className="space-y-4" onSubmit={saveMasterEmail}>
             <Field label="New Email Address *"><input className={inputClass} onChange={(event) => setNewMasterEmail(event.target.value)} required type="email" value={newMasterEmail} /></Field>
-            <button className="min-h-11 w-full rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? "Updating..." : "Update Email"}</button>
+            <button className="min-h-11 w-full rounded-md bg-[#555] px-4 text-sm font-bold text-white disabled:opacity-50" disabled={busy} type="submit">{busy ? t("Updating...") : t("Update Email")}</button>
           </form>
         </Modal>
       )}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, CheckCircle2, LoaderCircle, ShieldCheck, VideoOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useUiSettings } from "@/components/ui-settings-provider";
 
 interface FacePoint {
   x: number;
@@ -64,6 +65,7 @@ export function FaceVerification({
   context = "registration",
   onVerified,
 }: FaceVerificationProps) {
+  const { t } = useUiSettings();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
@@ -275,51 +277,51 @@ export function FaceVerification({
             <ShieldCheck size={20} />
           </span>
           <div>
-            <CardTitle className="text-base">Face verification</CardTitle>
-            <CardDescription className="mt-1">Compare your ID with a live camera check, including guided head movement.</CardDescription>
+            <CardTitle className="text-base">{t("Face verification")}</CardTitle>
+            <CardDescription className="mt-1">{t("Compare your ID with a live camera check, including guided head movement.")}</CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4 p-5">
         <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-950">
-          <video ref={videoRef} autoPlay muted playsInline className="size-full object-cover [transform:scaleX(-1)]" aria-label="Live face camera preview" />
+          <video ref={videoRef} autoPlay muted playsInline className="size-full object-cover [transform:scaleX(-1)]" aria-label={t("Live face camera preview")} />
           {!cameraReady && (
             <div className="absolute inset-0 grid place-items-center text-center text-slate-300">
-              <div><VideoOff className="mx-auto mb-2" size={28} /><p className="text-sm">{challenge}</p></div>
+              <div><VideoOff className="mx-auto mb-2" size={28} /><p className="text-sm">{t(challenge)}</p></div>
             </div>
           )}
           {cameraReady && (
             <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-4 pb-4 pt-12 text-center text-sm font-medium text-white">
-              {challenge}
+              {t(challenge)}
             </div>
           )}
         </div>
         {score !== null && (
           <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
-            <CheckCircle2 size={17} /> Secure face and liveness verification passed · {score}% estimated match
+            <CheckCircle2 size={17} /> {t("Secure face and liveness verification passed · {score}% estimated match", { score })}
           </div>
         )}
         {message && (
           <p role="status" className={`rounded-lg px-3 py-2 text-sm ${score !== null ? "bg-emerald-50 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>
-            {message}
+            {t(message)}
           </p>
         )}
         <div className="flex flex-wrap gap-2">
           {!cameraReady ? (
             <Button onClick={startCamera} disabled={!idFront || !consentAccepted || working}>
-              <Camera size={17} /> Start camera
+              <Camera size={17} /> {t("Start camera")}
             </Button>
           ) : (
             <>
               <Button onClick={verifyFace} disabled={working || !consentAccepted}>
-                {working ? <><LoaderCircle className="animate-spin" size={17} /> Verifying…</> : <><ShieldCheck size={17} /> Start liveness check</>}
+                {working ? <><LoaderCircle className="animate-spin" size={17} /> {t("Verifying…")}</> : <><ShieldCheck size={17} /> {t("Start liveness check")}</>}
               </Button>
-              <Button variant="outline" onClick={stopCamera} disabled={working}>Turn off camera</Button>
+              <Button variant="outline" onClick={stopCamera} disabled={working}>{t("Turn off camera")}</Button>
             </>
           )}
         </div>
         <p className="text-xs leading-5 text-slate-500">
-          Camera access requires HTTPS or localhost. Five temporary camera frames are sent to the configured identity service; that service must be set up and ready.
+          {t("Camera access requires HTTPS or localhost. Five temporary camera frames are sent to the configured identity service; that service must be set up and ready.")}
         </p>
       </CardContent>
     </Card>

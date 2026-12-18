@@ -4,6 +4,7 @@ import { DocumentRequestForm } from "@/components/document-request-form";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { SupabaseConfigurationError } from "@/lib/supabase/errors";
 import { SupabaseSetupNotice } from "@/components/supabase-setup-notice";
+import { getServerTranslator } from "@/lib/server-i18n";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function DocumentRequestPage({
 }: {
   searchParams: Promise<{ document?: string }>;
 }) {
+  const { t } = await getServerTranslator();
   let supabase;
   try {
     supabase = await createSupabaseServer();
@@ -33,9 +35,9 @@ export default async function DocumentRequestPage({
       <SiteHeader />
       <main className="page-shell py-10 md:py-14">
         <div className="mx-auto max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-[.15em] text-neutral-600">Online application</p>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Request a document</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600">Select the service you need and verify your identity with the ID on your resident account.</p>
+          <p className="text-xs font-bold uppercase tracking-[.15em] text-neutral-600">{t("Online application")}</p>
+          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{t("Request a document")}</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600">{t("Select the service you need and verify your identity with the ID on your resident account.")}</p>
           <DocumentRequestForm email={data.user.email || ""} initialDocument={document || ""} />
         </div>
       </main>
