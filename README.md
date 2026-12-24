@@ -21,6 +21,10 @@ For Gmail SMTP, use `smtp.gmail.com`, port `587`, and `SMTP_SECURE=false`. Set `
 
 The app recognizes `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` (server-only). It also accepts the older `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` names. Restart the local server after changing environment variables.
 
+Resident sign-in requires a 6-digit email code after the password. Apply the resident login MFA migration with `npx supabase db push`, and configure SMTP plus a random `APP_SECRET` of at least 32 characters. Codes expire after 10 minutes, are limited to five guesses, and can be re-sent after two minutes.
+
+For paid document requests, set the server-only `XENDIT_SECRET_KEY`, the Xendit dashboard callback token as `XENDIT_WEBHOOK_TOKEN`, and the public site origin as `APP_URL` (for example, `https://your-domain.example`). Apply the Xendit payments migration, then configure the Xendit invoice callback to `https://your-domain.example/api/payments/xendit/webhook`. Activate GCash and Maya in your Xendit account; the checkout only submits the payment method selected by the resident. Successful checkout redirects to `/payment/success`, where the receipt is shown as paid only after the database records a verified payment; confirmed receipts can be printed or saved as PDF. Keep all Xendit credentials out of browser-exposed environment variables.
+
 ## Vercel deployment
 
 In the Vercel project, open **Settings → Environment Variables** and add the SMTP variables below for each environment where email should work (Production, Preview, and/or Development). Redeploy after adding or changing variables:

@@ -39,7 +39,7 @@ export async function SiteHeader() {
           ) : (
             <>
               <SettingsPopover showLogout={false} />
-              <Link className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 sm:block" href="/login">{t("Sign in")}</Link>
+              <Link className="hidden rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-muted hover:text-foreground sm:block" href="/login">{t("Sign in")}</Link>
               <Button size="sm" asChild className="h-10 px-4">
                 <Link href="/register">{t("Get started")} <ArrowUpRight size={16} /></Link>
               </Button>

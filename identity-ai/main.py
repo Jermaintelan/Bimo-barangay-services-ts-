@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from starlette.concurrency import run_in_threadpool
 
 
 APP_DIR = Path(__file__).resolve().parent
@@ -63,7 +64,7 @@ def health() -> dict[str, str]:
     return {"status": "ready" if ready else "starting"}
 
 
-async def read_image(file: UploadFile) -> np.ndarray:
+async def read_image(file: UploadFile) -> bytes:
     if file.content_type not in {"image/jpeg", "image/png", "image/webp"}:
         raise HTTPException(status_code=415, detail="Upload a JPEG, PNG, or WebP image.")
 
@@ -72,6 +73,10 @@ async def read_image(file: UploadFile) -> np.ndarray:
     if not content or len(content) > MAX_IMAGE_BYTES:
         raise HTTPException(status_code=413, detail="Each image must be between 1 byte and 5 MB.")
 
+    return content
+
+
+def decode_image(content: bytes) -> np.ndarray:
     image = cv2.imdecode(np.frombuffer(content, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None or image.size == 0:
         raise HTTPException(status_code=400, detail="An uploaded image could not be decoded.")
@@ -140,6 +145,50 @@ def real_face_confidence(image: np.ndarray, face: np.ndarray) -> float:
     return float(probabilities[1])
 
 
+def compare_faces(images: list[np.ndarray], registered_id: np.ndarray) -> dict[str, object]:
+    id_face = get_single_face(registered_id)
+    id_feature = normalized_feature(registered_id, id_face)
+    live_features = []
+    anti_spoof_scores = []
+    for image in images:
+        live_face = get_single_face(image)
+        live_features.append(normalized_feature(image, live_face))
+        anti_spoof_scores.append(real_face_confidence(image, live_face))
+
+    average_live_feature = np.mean(live_features, axis=0)
+    average_live_feature /= max(float(np.linalg.norm(average_live_feature)), 1e-12)
+    similarity = float(np.dot(id_feature, average_live_feature))
+    similarity = max(-1.0, min(1.0, similarity))
+    score = estimate_match_percent(similarity)
+    live_count = sum(value >= ANTI_SPOOF_REAL_THRESHOLD for value in anti_spoof_scores)
+    liveness_score = round(sum(anti_spoof_scores) / LIVE_FRAME_COUNT * 100)
+    matched = similarity >= SFACE_COSINE_THRESHOLD
+    liveness_passed = (
+        live_count >= MIN_LIVE_FRAME_COUNT
+        and liveness_score >= round(ANTI_SPOOF_REAL_THRESHOLD * 100)
+    )
+
+    return {
+        "success": matched and liveness_passed,
+        "face_match_status": "verified" if matched else "failed",
+        "face_match_score": score,
+        "cosine_similarity": round(similarity, 4),
+        "liveness_status": "verified" if liveness_passed else "failed",
+        "liveness_score": liveness_score,
+        "reason": (
+            "The registered ID face matched and presentation-attack checks passed."
+            if matched and liveness_passed
+            else "The face match or presentation-attack check did not meet the server threshold."
+        ),
+    }
+
+
+def compare_uploaded_images(contents: list[bytes]) -> dict[str, object]:
+    images = [decode_image(content) for content in contents]
+    registered_id, *live_images = images
+    return compare_faces(live_images, registered_id)
+
+
 @app.post("/verify")
 async def verify(
     id_image: Annotated[UploadFile, File()],
@@ -155,44 +204,19 @@ async def verify(
     if detector is None or recognizer is None or anti_spoof_session is None:
         raise HTTPException(status_code=503, detail="The verification models are not ready.")
 
-    async with inference_lock:
-        images = [
-            await read_image(live_frame)
-            for live_frame in [live_frame_1, live_frame_2, live_frame_3, live_frame_4, live_frame_5]
-        ]
-        registered_id = await read_image(id_image)
-        id_face = get_single_face(registered_id)
-        id_feature = normalized_feature(registered_id, id_face)
-        live_features = []
-        anti_spoof_scores = []
-        for image in images:
-            live_face = get_single_face(image)
-            live_features.append(normalized_feature(image, live_face))
-            anti_spoof_scores.append(real_face_confidence(image, live_face))
-
-        average_live_feature = np.mean(live_features, axis=0)
-        average_live_feature /= max(float(np.linalg.norm(average_live_feature)), 1e-12)
-        similarity = float(np.dot(id_feature, average_live_feature))
-        similarity = max(-1.0, min(1.0, similarity))
-        score = estimate_match_percent(similarity)
-        live_count = sum(value >= ANTI_SPOOF_REAL_THRESHOLD for value in anti_spoof_scores)
-        liveness_score = round(sum(anti_spoof_scores) / LIVE_FRAME_COUNT * 100)
-        matched = similarity >= SFACE_COSINE_THRESHOLD
-        liveness_passed = (
-            live_count >= MIN_LIVE_FRAME_COUNT
-            and liveness_score >= round(ANTI_SPOOF_REAL_THRESHOLD * 100)
+    uploaded_images = await asyncio.gather(
+        *(
+            read_image(upload)
+            for upload in [
+                id_image,
+                live_frame_1,
+                live_frame_2,
+                live_frame_3,
+                live_frame_4,
+                live_frame_5,
+            ]
         )
+    )
 
-    return {
-        "success": matched and liveness_passed,
-        "face_match_status": "verified" if matched else "failed",
-        "face_match_score": score,
-        "cosine_similarity": round(similarity, 4),
-        "liveness_status": "verified" if liveness_passed else "failed",
-        "liveness_score": liveness_score,
-        "reason": (
-            "The registered ID face matched and presentation-attack checks passed."
-            if matched and liveness_passed
-            else "The face match or presentation-attack check did not meet the server threshold."
-        ),
-    }
+    async with inference_lock:
+        return await run_in_threadpool(compare_uploaded_images, uploaded_images)

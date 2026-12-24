@@ -22,6 +22,22 @@ export async function POST(request: Request) {
   } catch (error) {
     return supabaseConfigurationResponse(error);
   }
+  const { data: existingResident, error: residentError } = await supabase
+    .from("resident_profiles")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle();
+  if (residentError) {
+    console.error("Could not check whether the email already belongs to a resident.", residentError);
+    return NextResponse.json({ message: "Email verification is temporarily unavailable." }, { status: 503 });
+  }
+  if (existingResident) {
+    return NextResponse.json(
+      { message: "This email is already registered and verified. Please sign in instead." },
+      { status: 409 },
+    );
+  }
+
   const { data: verification, error } = await supabase
     .from("email_verifications")
     .select("code_digest, expires_at, attempts, verified_at")
@@ -36,7 +52,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "That code has expired. Request a new one and try again." }, { status: 400 });
   }
   if (verification.verified_at) {
-    return NextResponse.json({ message: "This email address is already verified." });
+    return NextResponse.json({ message: "This email address is already verified. Continue registration or sign in instead." });
   }
   if (verification.attempts >= 5) {
     return NextResponse.json({ message: "Too many incorrect attempts. Request a new code." }, { status: 429 });

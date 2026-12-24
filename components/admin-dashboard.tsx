@@ -164,7 +164,7 @@ function Modal({ title, onClose, children, wide = false }: { title: string; onCl
       if (event.target === event.currentTarget) onClose();
     }}>
       <section aria-modal="true" className={`relative my-auto max-h-[calc(100dvh-24px)] w-full overflow-y-auto rounded-lg bg-white p-5 shadow-2xl sm:p-7 ${wide ? "max-w-3xl" : "max-w-[650px]"}`} role="dialog">
-        <button aria-label={t("Close dialog")} className="absolute right-4 top-4 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-800" onClick={onClose} type="button"><X size={20} /></button>
+        <button aria-label={t("Close dialog")} className="absolute right-4 top-4 rounded-md p-1.5 text-slate-400 hover:bg-muted hover:text-foreground" onClick={onClose} type="button"><X size={20} /></button>
         <h2 className="mb-5 pr-8 text-lg font-bold text-[#1a2530]">{t(title)}</h2>
         {children}
       </section>
@@ -183,7 +183,7 @@ const inputClass = "min-h-10 w-full rounded-md border border-slate-300 bg-white 
 const tableClass = "w-full min-w-[760px] border-collapse text-left text-sm";
 const thClass = "whitespace-nowrap bg-slate-50 px-3.5 py-3 text-[11px] font-bold uppercase tracking-wide text-slate-600";
 const tdClass = "border-t border-slate-200 px-3.5 py-3 align-top text-slate-700";
-const actionClass = "mb-1 mr-1 inline-flex min-h-8 items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50";
+const actionClass = "mb-1 mr-1 inline-flex min-h-8 items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-muted hover:text-foreground disabled:opacity-50";
 
 export function AdminDashboard({ fullName, role, email }: { fullName: string; role: AdminRole; email: string }) {
   const router = useRouter();
@@ -681,7 +681,7 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
           {currentTabs.map(({ id, label, icon: Icon }) => (
             <button
               aria-current={activeTab === id ? "page" : undefined}
-              className={`flex shrink-0 items-center gap-2 border-b-[3px] px-3 py-3 text-xs font-bold transition sm:px-4 sm:text-sm ${activeTab === id ? "border-[#555] text-[#555]" : "border-transparent text-slate-500 hover:text-[#555]"}`}
+              className={`flex shrink-0 items-center gap-2 border-b-[3px] px-3 py-3 text-xs font-bold transition sm:px-4 sm:text-sm ${activeTab === id ? "border-[#555] text-[#555]" : "border-transparent text-slate-500 hover:text-foreground"}`}
               key={id}
               onClick={() => changeTab(id)}
               type="button"
@@ -706,7 +706,7 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
                   ["all", "All Requests"], ["pending", "Pending"], ["processing", "Processing"],
                   ["ready_for_pickup", "Ready for Pickup"], ["picked_up", "Picked Up"], ["rejected", "Declined"],
                 ].map(([value, label]) => (
-                  <button className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${requestFilter === value ? "border-[#1a2530] bg-[#1a2530] text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`} key={value} onClick={() => setRequestFilter(value)} type="button">{t(label)}</button>
+                  <button className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${requestFilter === value ? "border-[#1a2530] bg-[#1a2530] text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-muted hover:text-foreground"}`} key={value} onClick={() => setRequestFilter(value)} type="button">{t(label)}</button>
                 ))}
               </div>
               <label className="relative block w-full sm:w-72">
@@ -742,7 +742,7 @@ export function AdminDashboard({ fullName, role, email }: { fullName: string; ro
               <p className="mt-1.5 text-sm text-slate-600">{t("Scan the resident’s QR code or enter their Tracking ID to confirm document pickup.")}</p>
               <div className="my-5 flex flex-wrap justify-center gap-2">
                 {!cameraActive ? <button className="inline-flex min-h-10 items-center gap-2 rounded-md bg-[#555] px-4 text-sm font-bold text-white hover:bg-[#424242]" onClick={startScanner} type="button"><Camera size={17} /> {t("Scan with Camera")}</button> : <button className="inline-flex min-h-10 items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700" onClick={() => void stopScanner()} type="button">{t("Stop Camera")}</button>}
-                <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-muted hover:text-foreground">
                   <FileImage size={17} /> {t("Choose QR Image")}
                   <input accept="image/*" className="sr-only" onChange={(event) => { void scanQrImage(event.target.files?.[0]); event.currentTarget.value = ""; }} type="file" />
                 </label>

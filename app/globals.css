@@ -63,56 +63,56 @@ body {
   color-scheme: dark;
 }
 
-[data-theme="dark"] .bg-white,
-[data-theme="dark"] .bg-white\/90 {
-  background-color: hsl(var(--card)) !important;
+:where([data-theme="dark"]) .bg-white,
+:where([data-theme="dark"]) .bg-white\/90 {
+  background-color: hsl(var(--card));
 }
 
-[data-theme="dark"] .bg-slate-50,
-[data-theme="dark"] .bg-neutral-50,
-[data-theme="dark"] .bg-gray-50,
-[data-theme="dark"] .bg-slate-100,
-[data-theme="dark"] .bg-neutral-100,
-[data-theme="dark"] .bg-gray-100 {
-  background-color: hsl(var(--muted)) !important;
+:where([data-theme="dark"]) .bg-slate-50,
+:where([data-theme="dark"]) .bg-neutral-50,
+:where([data-theme="dark"]) .bg-gray-50,
+:where([data-theme="dark"]) .bg-slate-100,
+:where([data-theme="dark"]) .bg-neutral-100,
+:where([data-theme="dark"]) .bg-gray-100 {
+  background-color: hsl(var(--muted));
 }
 
-[data-theme="dark"] .text-slate-950,
-[data-theme="dark"] .text-slate-900,
-[data-theme="dark"] .text-slate-800,
-[data-theme="dark"] .text-slate-700,
-[data-theme="dark"] .text-neutral-950,
-[data-theme="dark"] .text-neutral-900,
-[data-theme="dark"] .text-neutral-800,
-[data-theme="dark"] .text-neutral-700,
-[data-theme="dark"] .text-gray-900,
-[data-theme="dark"] .text-gray-800,
-[data-theme="dark"] .text-gray-700,
-[data-theme="dark"] [class~="text-[#1a2530]"],
-[data-theme="dark"] [class~="text-[#2d3748]"] {
-  color: hsl(var(--foreground)) !important;
+:where([data-theme="dark"]) .text-slate-950,
+:where([data-theme="dark"]) .text-slate-900,
+:where([data-theme="dark"]) .text-slate-800,
+:where([data-theme="dark"]) .text-slate-700,
+:where([data-theme="dark"]) .text-neutral-950,
+:where([data-theme="dark"]) .text-neutral-900,
+:where([data-theme="dark"]) .text-neutral-800,
+:where([data-theme="dark"]) .text-neutral-700,
+:where([data-theme="dark"]) .text-gray-900,
+:where([data-theme="dark"]) .text-gray-800,
+:where([data-theme="dark"]) .text-gray-700,
+:where([data-theme="dark"]) [class~="text-[#1a2530]"],
+:where([data-theme="dark"]) [class~="text-[#2d3748]"] {
+  color: hsl(var(--foreground));
 }
 
-[data-theme="dark"] .text-slate-600,
-[data-theme="dark"] .text-slate-500,
-[data-theme="dark"] .text-neutral-600,
-[data-theme="dark"] .text-neutral-500,
-[data-theme="dark"] .text-gray-600,
-[data-theme="dark"] .text-gray-500 {
-  color: hsl(var(--muted-foreground)) !important;
+:where([data-theme="dark"]) .text-slate-600,
+:where([data-theme="dark"]) .text-slate-500,
+:where([data-theme="dark"]) .text-neutral-600,
+:where([data-theme="dark"]) .text-neutral-500,
+:where([data-theme="dark"]) .text-gray-600,
+:where([data-theme="dark"]) .text-gray-500 {
+  color: hsl(var(--muted-foreground));
 }
 
-[data-theme="dark"] .border-slate-200,
-[data-theme="dark"] .border-slate-300,
-[data-theme="dark"] .border-neutral-200,
-[data-theme="dark"] .border-neutral-300,
-[data-theme="dark"] .border-gray-200,
-[data-theme="dark"] .border-gray-300 {
-  border-color: hsl(var(--border)) !important;
+:where([data-theme="dark"]) .border-slate-200,
+:where([data-theme="dark"]) .border-slate-300,
+:where([data-theme="dark"]) .border-neutral-200,
+:where([data-theme="dark"]) .border-neutral-300,
+:where([data-theme="dark"]) .border-gray-200,
+:where([data-theme="dark"]) .border-gray-300 {
+  border-color: hsl(var(--border));
 }
 
-[data-theme="dark"] [class~="bg-[#f4f6f9]"] {
-  background-color: hsl(var(--background)) !important;
+:where([data-theme="dark"]) [class~="bg-[#f4f6f9]"] {
+  background-color: hsl(var(--background));
 }
 
 ::selection {
@@ -131,5 +131,44 @@ body {
 @media (min-width: 768px) {
   .page-shell {
     width: min(100% - 4rem, 76rem);
+  }
+}
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    min-height: 0;
+    background: #fff !important;
+    color: #111827 !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .receipt-print,
+  .receipt-print * {
+    visibility: visible;
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .receipt-print {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .receipt-actions {
+    display: none !important;
   }
 }

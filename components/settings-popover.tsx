@@ -96,7 +96,7 @@ export function SettingsPopover({
             <Link
               href={profileHref}
               onClick={() => setOpen(false)}
-              className="mt-3 flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold hover:bg-slate-50"
+              className="mt-3 flex items-center gap-3 rounded-lg border border-slate-200 p-3 text-sm font-semibold hover:bg-muted hover:text-foreground"
             >
               <UserRound size={17} />
               {t("My profile")}

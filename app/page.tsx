@@ -72,7 +72,7 @@ export default async function HomePage() {
                   : t("Local services, made simpler. Request documents, follow community updates, and keep track of applications online.")}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button asChild size="lg" className="bg-white text-neutral-950 hover:bg-neutral-200">
+                <Button asChild size="lg" className="bg-white text-neutral-950 hover:bg-muted hover:text-foreground">
                   <Link href="/services">{t(resident ? "Request a document" : "Explore services")} <ArrowRight size={18} /></Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-white/40 bg-black/20 text-white hover:bg-white/10 hover:text-white">

@@ -479,8 +479,8 @@ export function RegistrationForm() {
       { number: 1, title: "Your details", subtitle: "Personal information & email" },
       { number: 2, title: "Secure your account", subtitle: "ID, face check & password" },
         ].map((item) => (
-          <div key={item.number} className={`flex items-center gap-3 rounded-xl border p-3 ${step === item.number ? "border-primary/30 bg-white shadow-sm" : step > item.number ? "border-emerald-200 bg-emerald-50/60" : "bg-slate-50"}`}>
-            <span className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${step > item.number ? "bg-emerald-700 text-white" : step === item.number ? "bg-primary text-white" : "bg-slate-200 text-slate-500"}`}>
+          <div key={item.number} className={`flex items-center gap-3 rounded-xl border p-3 ${step === item.number ? "border-primary/30 bg-card shadow-sm" : "border-border bg-muted"}`}>
+            <span className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${step > item.number ? "bg-emerald-700 text-white" : "bg-primary text-primary-foreground"}`}>
               {step > item.number ? <Check size={17} /> : item.number}
             </span>
             <span className="min-w-0"><span className="block text-xs font-bold text-slate-900 sm:text-sm">{t(item.title)}</span><span className="hidden text-[11px] text-slate-500 sm:block">{t(item.subtitle)}</span></span>
@@ -588,7 +588,7 @@ export function RegistrationForm() {
                   { label: "Front of valid ID", file: frontId, kind: "front" as const },
                   { label: "Back of valid ID", file: backId, kind: "back" as const },
                 ].map((item) => (
-                  <label key={item.kind} className="block cursor-pointer rounded-xl border border-dashed bg-slate-50 p-4 transition hover:border-primary/50 hover:bg-white">
+                  <label key={item.kind} className="block cursor-pointer rounded-xl border border-dashed bg-slate-50 p-4 transition hover:border-primary/50 hover:bg-card">
                     <span className="flex items-center gap-3">
                       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-slate-600 shadow-sm"><FileImage size={19} /></span>
                       <span className="min-w-0"><span className="block text-sm font-semibold text-slate-800">{t(item.label)}</span><span className="block truncate text-xs text-slate-500">{item.file?.name || t("JPG, PNG, or WebP · up to 5 MB")}</span></span>

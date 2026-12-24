@@ -33,6 +33,17 @@ export async function sendVerificationCode(email: string, code: string) {
   });
 }
 
+export async function sendResidentLoginCode(email: string, code: string) {
+  const transporter = createTransporter();
+  await transporter.sendMail({
+    from: sender(),
+    to: email,
+    subject: "Your Barangay Services sign-in code",
+    text: `Your sign-in verification code is ${code}. It expires in 10 minutes. If you did not try to sign in, you can ignore this email.`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:32px auto;padding:32px;border:1px solid #e2e8f0;border-radius:16px;color:#0f172a"><p style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#166534">Barangay San Rafael I</p><h1 style="font-size:24px">Confirm your sign-in</h1><p>Enter this one-time code in the resident portal to finish signing in.</p><p style="padding:18px;background:#f1f5f9;border-radius:12px;text-align:center;font-size:32px;font-weight:700;letter-spacing:10px">${code}</p><p style="font-size:14px;color:#475569">This code expires in 10 minutes. If you did not try to sign in, secure your account and ignore this email.</p></div>`,
+  });
+}
+
 export async function sendPasswordResetCode(email: string, code: string) {
   const transporter = createTransporter();
   await transporter.sendMail({

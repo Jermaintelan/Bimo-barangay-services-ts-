@@ -58,7 +58,7 @@ export default async function ContactPage() {
 
         <div className="mt-10 flex flex-col gap-5 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="inline-flex items-center gap-2 text-sm text-neutral-600"><MapPin size={17} /> {t("San Jose del Monte, Bulacan")}</p>
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-800 hover:text-neutral-950">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-800 hover:text-primary">
             <ArrowLeft size={16} /> {t("Back to home")}
           </Link>
         </div>

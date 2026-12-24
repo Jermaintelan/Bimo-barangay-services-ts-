@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function DocumentRequestPage({
   searchParams,
 }: {
-  searchParams: Promise<{ document?: string }>;
+  searchParams: Promise<{ document?: string; payment?: string; reference?: string }>;
 }) {
   const { t } = await getServerTranslator();
   let supabase;
@@ -28,7 +28,7 @@ export default async function DocumentRequestPage({
   }
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) redirect("/login");
-  const { document } = await searchParams;
+  const { document, payment, reference } = await searchParams;
 
   return (
     <>
@@ -38,7 +38,12 @@ export default async function DocumentRequestPage({
           <p className="text-xs font-bold uppercase tracking-[.15em] text-neutral-600">{t("Online application")}</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{t("Request a document")}</h1>
           <p className="mt-3 text-sm leading-6 text-slate-600">{t("Select the service you need and verify your identity with the ID on your resident account.")}</p>
-          <DocumentRequestForm email={data.user.email || ""} initialDocument={document || ""} />
+          <DocumentRequestForm
+            email={data.user.email || ""}
+            initialDocument={document || ""}
+            paymentResult={payment || ""}
+            paymentReference={reference || ""}
+          />
         </div>
       </main>
     </>

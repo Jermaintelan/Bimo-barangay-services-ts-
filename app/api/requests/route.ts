@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyIdentityResult } from "@/lib/identity-token";
+import { createXenditInvoice } from "@/lib/xendit";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
 import { createSupabaseServer } from "@/lib/supabase/server";
 import { supabaseConfigurationResponse } from "@/lib/supabase/errors";
@@ -12,6 +13,7 @@ const requestSchema = z.object({
   copies: z.coerce.number().int().min(1).max(20),
   notes: z.string().trim().max(1000).optional().default(""),
   verificationToken: z.string().min(1),
+  paymentMethod: z.enum(["GCASH", "PAYMAYA"]).optional(),
 });
 
 export async function POST(request: Request) {
@@ -77,6 +79,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "That document service is unavailable. Refresh the list and try again." }, { status: documentError ? 503 : 400 });
   }
 
+  const copies = parsed.data.copies;
+  const feeAmount = document.is_free || Number(document.fee_amount) <= 0 ? 0 : Number(document.fee_amount) * copies;
+  const paymentMethod = parsed.data.paymentMethod;
+  if (feeAmount > 0 && !paymentMethod) {
+    return NextResponse.json({ message: "Choose GCash or Maya before continuing to payment." }, { status: 400 });
+  }
+
   const verificationId = randomBytes(24).toString("hex");
   const { error: consumeError } = await admin.from("identity_verifications").insert({
     verification_token_id: identity.jti,
@@ -93,8 +102,6 @@ export async function POST(request: Request) {
   }
 
   const referenceNo = `REQ-${new Date().getFullYear()}-${verificationId.slice(0, 6).toUpperCase()}`;
-  const copies = parsed.data.copies;
-  const feeAmount = document.is_free ? 0 : Number(document.fee_amount) * copies;
   const { data: createdRequest, error: createError } = await admin
     .from("document_requests")
     .insert({
@@ -105,14 +112,59 @@ export async function POST(request: Request) {
       copies,
       notes: parsed.data.notes || null,
       fee_amount: feeAmount,
-      payment_status: document.is_free ? "free" : "unpaid",
+      payment_status: feeAmount === 0 ? "free" : "unpaid",
+      status: feeAmount === 0 ? "pending" : "pending_payment",
     })
-    .select("reference_no")
+    .select("id, reference_no")
     .single();
   if (createError || !createdRequest) {
     console.error("Could not save a resident document request.", createError);
     return NextResponse.json({ message: "Your request could not be saved. Please run a new face check and try again." }, { status: 503 });
   }
 
-  return NextResponse.json({ message: "Your document request has been submitted.", referenceNo: createdRequest.reference_no }, { status: 201 });
+  if (feeAmount === 0) {
+    return NextResponse.json({
+      message: "Your document request has been submitted.",
+      referenceNo: createdRequest.reference_no,
+    }, { status: 201 });
+  }
+
+  if (!paymentMethod) {
+    return NextResponse.json({ message: "Choose GCash or Maya before continuing to payment." }, { status: 400 });
+  }
+
+  try {
+    const invoice = await createXenditInvoice({
+      referenceNo: createdRequest.reference_no,
+      amount: feeAmount,
+      email: authData.user.email || "",
+      documentName: document.name,
+      paymentMethod,
+    });
+    const { error: paymentInsertError } = await admin.from("xendit_document_payments").insert({
+      request_id: createdRequest.id,
+      invoice_id: invoice.id,
+      payment_method: parsed.data.paymentMethod,
+      amount: feeAmount,
+    });
+    if (paymentInsertError) {
+      console.error("Could not save the Xendit invoice record.", paymentInsertError);
+      throw new Error("The payment could not be linked to your request. Please contact the barangay office.");
+    }
+    return NextResponse.json({
+      message: "Continue to Xendit to complete your payment.",
+      referenceNo: createdRequest.reference_no,
+      checkoutUrl: invoice.invoice_url,
+    }, { status: 201 });
+  } catch (error) {
+    const { error: cancelError } = await admin
+      .from("document_requests")
+      .update({ status: "cancelled", updated_at: new Date().toISOString() })
+      .eq("id", createdRequest.id)
+      .eq("status", "pending_payment");
+    if (cancelError) console.error("Could not cancel a request after payment setup failed.", cancelError);
+    return NextResponse.json({
+      message: error instanceof Error ? error.message : "The payment page could not be created. Please try again.",
+    }, { status: 502 });
+  }
 }

@@ -24,13 +24,14 @@ export async function GET(request: Request) {
   let query = admin
     .from("document_requests")
     .select("id, reference_no, user_id, doc_type, purpose, copies, notes, attachment_path, fee_amount, payment_status, status, pickup_date, admin_remarks, qr_token, created_at")
+    .neq("status", "pending_payment")
     .order("created_at", { ascending: false })
     .limit(500);
   if (status !== "all" && requestStatus.safeParse(status).success) query = query.eq("status", status);
 
   const [requestResult, totalResult, pendingResult, readyResult, residentCountResult] = await Promise.all([
     query,
-    admin.from("document_requests").select("id", { count: "exact", head: true }),
+    admin.from("document_requests").select("id", { count: "exact", head: true }).neq("status", "pending_payment"),
     admin.from("document_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     admin.from("document_requests").select("id", { count: "exact", head: true }).in("status", ["ready_for_pickup", "picked_up", "completed"]),
     admin.from("resident_profiles").select("id", { count: "exact", head: true }),

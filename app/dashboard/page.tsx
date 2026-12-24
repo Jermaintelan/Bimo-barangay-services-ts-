@@ -12,6 +12,7 @@ import { getServerTranslator } from "@/lib/server-i18n";
 export const dynamic = "force-dynamic";
 
 const statusClass: Record<string, string> = {
+  pending_payment: "bg-blue-50 text-blue-800",
   pending: "bg-amber-50 text-amber-800",
   processing: "bg-blue-50 text-blue-800",
   ready_for_pickup: "bg-emerald-50 text-emerald-800",

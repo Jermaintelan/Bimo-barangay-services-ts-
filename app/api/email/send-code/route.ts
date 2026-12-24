@@ -22,11 +22,31 @@ export async function POST(request: Request) {
   } catch (error) {
     return supabaseConfigurationResponse(error);
   }
-  const { data: previous } = await supabase
+  const { data: existingResident, error: residentError } = await supabase
+    .from("resident_profiles")
+    .select("id")
+    .eq("email", email)
+    .maybeSingle();
+  if (residentError) {
+    console.error("Could not check whether the email already belongs to a resident.", residentError);
+    return NextResponse.json({ message: "Email verification is temporarily unavailable." }, { status: 503 });
+  }
+  if (existingResident) {
+    return NextResponse.json(
+      { message: "This email is already registered and verified. Please sign in instead." },
+      { status: 409 },
+    );
+  }
+
+  const { data: previous, error: previousError } = await supabase
     .from("email_verifications")
     .select("sent_at")
     .eq("email", email)
     .maybeSingle();
+  if (previousError) {
+    console.error("Could not check the email verification cooldown.", previousError);
+    return NextResponse.json({ message: "Email verification is temporarily unavailable." }, { status: 503 });
+  }
 
   if (previous?.sent_at) {
     const remainingMs = resendCooldownMs - (Date.now() - new Date(previous.sent_at).getTime());
