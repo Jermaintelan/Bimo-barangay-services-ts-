@@ -70,6 +70,7 @@ const filipinoTranslations: Record<string, string> = {
   "Local services, made simpler. Request documents, follow community updates, and keep track of applications online.": "Mas pinadaling serbisyo para sa komunidad. Humiling ng mga dokumento, subaybayan ang mga balita, at tingnan ang iyong mga aplikasyon online.",
   "Log out": "Mag-log out",
   "Main navigation": "Pangunahing nabigasyon",
+  "Open navigation menu": "Buksan ang menu ng nabigasyon",
   "Manage your profile and keep your barangay service requests together.": "Pamahalaan ang iyong profile at mga kahilingan sa serbisyo ng barangay.",
   "My profile": "Aking profile",
   "Need assistance with a service or have a concern? Reach the office through one of these official contact channels.": "Kailangan mo ba ng tulong sa serbisyo o may alalahanin? Makipag-ugnayan sa tanggapan gamit ang isa sa mga opisyal na channel na ito.",
